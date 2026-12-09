@@ -13,8 +13,7 @@ import { ProjectLightbox } from "./ProjectLightbox";
 /**
  * "Selected Projects" on a soft blue background.
  * Home: first 3 visible projects + an outline "See all work" button (only when /work has more).
- * /work: all projects, a category filter (only with 2+ categories), and a
- * navy "Want something like this? Let's talk" button.
+ * /work: all projects and a navy "Want something like this? Let's talk" button.
  * Grid: 3 columns from 1024px, 2 from 640px, 1 on mobile. All cards the same size.
  * Hidden when no project has show: true.
  */
@@ -23,9 +22,7 @@ export function ProjectShowcase({ variant }: { variant: "home" | "page" }) {
   const all = useMemo(() => (isPage ? visibleProjects : visibleProjects.slice(0, 3)), [isPage]);
   // Home: show "See all work" only when /work has more projects than the home preview.
   const moreOnWorkPage = visibleProjects.length > all.length;
-  const categories = useMemo(() => [...new Set(all.map((p) => p.category).filter((c): c is string => !!c))], [all]);
-  const [filter, setFilter] = useState("All");
-  const list = filter === "All" ? all : all.filter((p) => p.category === filter);
+  const list = all;
 
   const touch = useMediaQuery("(hover: none)");
   const reduce = useMediaQuery("(prefers-reduced-motion: reduce)");
@@ -65,35 +62,14 @@ export function ProjectShowcase({ variant }: { variant: "home" | "page" }) {
       <div className="mx-auto w-full max-w-[1200px] px-5 md:px-8">
         {/* Header */}
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold tracking-[0.14em] text-brand uppercase">Our work</p>
-          <Title id={`work-title-${variant}`} className="mt-3 text-3xl font-bold tracking-tight text-balance text-navy sm:text-4xl">
+          <Title id={`work-title-${variant}`} className="text-3xl font-bold tracking-tight text-balance text-navy sm:text-4xl">
             Selected Projects
           </Title>
           <p className="mt-4 text-lg text-muted">Products designed and built by our founder and collaborators.</p>
         </div>
 
-        {/* Filter (/work only, 2+ categories) */}
-        {isPage && categories.length > 1 && (
-          <div role="group" aria-label="Filter projects by category" className="mt-8 flex flex-wrap justify-center gap-2">
-            {["All", ...categories].map((c) => (
-              <button
-                key={c}
-                type="button"
-                aria-pressed={filter === c}
-                onClick={() => setFilter(c)}
-                className={cn(
-                  "min-h-10 cursor-pointer rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
-                  filter === c ? "border-navy bg-navy text-white" : "border-line bg-white text-navy hover:border-brand hover:text-brand",
-                )}
-              >
-                {c}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* Grid. `key` restarts the fade when the filter changes. */}
-        <ul key={filter} className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Grid */}
+        <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((p, i) => (
             <li key={p.id} className="h-full">
               <Reveal duration={0.3} delay={i * 0.08} className="h-full">

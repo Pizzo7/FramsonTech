@@ -23,30 +23,14 @@ export function Section({
   );
 }
 
-/** Small label above a heading (soft blue pill). */
-export function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
-  return (
-    <p
-      className={cn(
-        "inline-flex items-center rounded-full bg-brand-tint px-3 py-1 text-xs font-semibold tracking-wide text-brand uppercase",
-        className,
-      )}
-    >
-      {children}
-    </p>
-  );
-}
-
 export function SectionHeading({
   id,
-  eyebrow,
   title,
   text,
   align = "center",
   dark = false,
 }: {
   id?: string;
-  eyebrow?: string;
   title: string;
   text?: string;
   align?: "center" | "left";
@@ -54,11 +38,9 @@ export function SectionHeading({
 }) {
   return (
     <div className={cn("max-w-2xl", align === "center" && "mx-auto text-center")}>
-      {eyebrow && <Eyebrow className={dark ? "bg-white/10 text-brand-light" : undefined}>{eyebrow}</Eyebrow>}
       <h2
         id={id}
         className={cn(
-          eyebrow && "mt-4",
           "text-3xl font-bold tracking-tight text-balance sm:text-4xl",
           dark ? "text-white" : "text-navy",
         )}
@@ -75,11 +57,10 @@ export function SectionHeading({
 }
 
 /** Page header used at the top of inner pages. */
-export function PageHero({ eyebrow, title, text }: { eyebrow?: string; title: string; text?: string }) {
+export function PageHero({ title, text }: { title: string; text?: string }) {
   return (
     <section className="page-top border-b border-line bg-surface">
       <Container>
-        {eyebrow && <Eyebrow className="mb-3">{eyebrow}</Eyebrow>}
         <h1 className="max-w-3xl text-4xl font-bold tracking-tight text-balance text-navy sm:text-5xl">
           {title}
         </h1>

@@ -2,32 +2,53 @@
 
 import { useSearchParams } from "next/navigation";
 import { useId, useRef, useState } from "react";
-import { Check } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { contactInfo, contactPage } from "@/config/contact";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 
-const MAX = { name: 80, phone: 20, message: 1000 };
+const MAX = { email: 120, phone: 20, message: 1000 };
 const MIN_MESSAGE = 10;
 
-type Field = "name" | "service" | "message";
+type Field = "email" | "phone" | "service" | "message";
+type Values = Record<Field, string>;
 type Errors = Partial<Record<Field, string>>;
 
-function validate(v: { name: string; service: string; message: string }): Errors {
+/** Forgiving email check: something@something.something, with no spaces. */
+const EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
+
+/** One rule per field, so blur and submit always say the same thing. */
+function validate(v: Values): Errors {
   const e: Errors = {};
-  if (!v.name.trim()) e.name = "Please enter your name";
+
+  const email = v.email.trim();
+  if (!email) e.email = "Please enter your email address";
+  else if (!EMAIL.test(email)) e.email = "Please enter a valid email address, like name@example.com";
+
+  // Optional, but checked once it has something in it.
+  const phone = v.phone.trim();
+  if (phone) {
+    const digits = phone.replace(/\D/g, "");
+    if (!/^[\d\s()+-]+$/.test(phone)) e.phone = "Please use only numbers, spaces and + ( ) -";
+    else if (digits.length < 9 || digits.length > 15) e.phone = "Please enter a valid phone number";
+  }
+
   if (!v.service) e.service = "Please choose the service you need";
+
   const len = v.message.trim().length;
   if (len === 0) e.message = "Please write a short message";
   else if (len < MIN_MESSAGE) e.message = `Message needs at least ${MIN_MESSAGE} characters`;
+
   return e;
 }
+
+const ORDER: Field[] = ["email", "phone", "service", "message"];
 
 /**
  * Contact form. Nothing is sent to our server, stored or logged: submitting
  * opens WhatsApp in a new tab with the message ready, then shows a success panel.
- * Validation runs when a field loses focus and on submit; on submit the first
- * invalid field is scrolled into view and focused. Includes a hidden honeypot.
+ * Each field is checked when it loses focus and again on submit; on submit the
+ * first problem is scrolled into view and focused. Includes a hidden honeypot.
  */
 export function ContactForm() {
   const f = contactPage.form;
@@ -36,10 +57,7 @@ export function ContactForm() {
   const initialService = f.services.find((s) => fromUrl && s.slugs.includes(fromUrl))?.label ?? "";
 
   const id = useId();
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [service, setService] = useState(initialService);
-  const [message, setMessage] = useState("");
+  const [values, setValues] = useState<Values>({ email: "", phone: "", service: initialService, message: "" });
   const [trap, setTrap] = useState("");
   const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
   const [errors, setErrors] = useState<Errors>({});
@@ -47,14 +65,15 @@ export function ContactForm() {
   const [doneUrl, setDoneUrl] = useState<string | null>(null);
   const successRef = useRef<HTMLDivElement>(null);
 
-  const values = { name, service, message };
+  /** Update a field; once it has been checked, keep its message up to date while typing. */
+  const set = (field: Field, value: string) => {
+    const next = { ...values, [field]: value };
+    setValues(next);
+    if (touched[field]) setErrors((e) => ({ ...e, [field]: validate(next)[field] }));
+  };
   const blur = (field: Field) => {
     setTouched((t) => ({ ...t, [field]: true }));
     setErrors((e) => ({ ...e, [field]: validate(values)[field] }));
-  };
-  // After a field has been checked once, keep its message up to date while typing.
-  const recheck = (field: Field, next: typeof values) => {
-    if (touched[field]) setErrors((e) => ({ ...e, [field]: validate(next)[field] }));
   };
 
   function onSubmit(e: React.FormEvent) {
@@ -62,18 +81,21 @@ export function ContactForm() {
     if (busy) return;
     const errs = validate(values);
     setErrors(errs);
-    setTouched({ name: true, service: true, message: true });
-    const first = (["name", "service", "message"] as Field[]).find((k) => errs[k]);
+    setTouched(Object.fromEntries(ORDER.map((k) => [k, true])));
+    const first = ORDER.find((k) => errs[k]);
     if (first) {
       const el = document.getElementById(`${id}-${first}`);
       el?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-      (first === "service" ? (el?.querySelector("input:checked, input") as HTMLElement | null) : el)?.focus({ preventScroll: true });
+      el?.focus({ preventScroll: true });
       return;
     }
     if (trap) return; // honeypot filled: quietly do nothing
 
+    const { email, phone, service, message } = values;
     const text =
-      `Hello Framson, my name is ${name.trim()}. I need ${service}. ${message.trim()}` + (phone.trim() ? ` Phone: ${phone.trim()}` : "");
+      `Hello Framson, I need ${service}. ${message.trim()}` +
+      ` Email: ${email.trim()}` +
+      (phone.trim() ? ` Phone: ${phone.trim()}` : "");
     const url = `${contactInfo.whatsapp.href}?text=${encodeURIComponent(text)}`;
     setBusy(true);
     // Must open during the click itself, or the browser may block the new tab.
@@ -86,14 +108,11 @@ export function ContactForm() {
   }
 
   function reset() {
-    setName("");
-    setPhone("");
-    setService("");
-    setMessage("");
+    setValues({ email: "", phone: "", service: "", message: "" });
     setTouched({});
     setErrors({});
     setDoneUrl(null);
-    requestAnimationFrame(() => document.getElementById(`${id}-name`)?.focus());
+    requestAnimationFrame(() => document.getElementById(`${id}-email`)?.focus());
   }
 
   if (doneUrl) {
@@ -125,19 +144,16 @@ export function ContactForm() {
     );
   }
 
-  const input = (bad: boolean) =>
+  const box = (bad: boolean) =>
     cn(
       "mt-2 block w-full scroll-mt-[var(--header-h)] rounded-xl border bg-white px-4 text-base text-navy placeholder:text-placeholder transition-[border-color,box-shadow] duration-150 outline-none focus:ring-[3px] motion-reduce:transition-none",
       // Errors stay red even while the field has focus.
       bad ? "border-[#B91C1C] focus:border-[#B91C1C] focus:ring-[#B91C1C]/15" : "border-[#CBD5E1] focus:border-[#1D4ED8] focus:ring-[#1D4ED8]/15",
     );
-  const label = "block text-sm font-semibold text-navy";
+  const labelCls = "block text-sm font-semibold text-navy";
   const req = (
     <>
-      <span aria-hidden="true" className="text-[#B91C1C]">
-        {" "}
-        *
-      </span>
+      <span aria-hidden="true" className="text-[#B91C1C]"> *</span>
       <span className="sr-only"> (required)</span>
     </>
   );
@@ -146,99 +162,80 @@ export function ContactForm() {
       {errors[field] ?? ""}
     </p>
   );
+  const textField = (field: "email" | "phone", label: React.ReactNode, type: string, autoComplete: string, help?: string) => (
+    <div>
+      <label htmlFor={`${id}-${field}`} className={labelCls}>
+        {label}
+      </label>
+      <input
+        id={`${id}-${field}`}
+        name={field}
+        type={type}
+        inputMode={field === "phone" ? "tel" : field === "email" ? "email" : undefined}
+        autoComplete={autoComplete}
+        maxLength={MAX[field]}
+        required={field !== "phone"}
+        value={values[field]}
+        onChange={(e) => set(field, e.target.value)}
+        onBlur={() => blur(field)}
+        aria-invalid={!!errors[field]}
+        aria-describedby={help ? `${id}-${field}-err ${id}-${field}-help` : `${id}-${field}-err`}
+        className={cn(box(!!errors[field]), "h-12")}
+      />
+      {help && !errors[field] && (
+        <p id={`${id}-${field}-help`} className="mt-2 text-sm text-muted">
+          {help}
+        </p>
+      )}
+      {err(field)}
+    </div>
+  );
 
   return (
     <form onSubmit={onSubmit} noValidate className="relative space-y-6">
-      {/* Name */}
-      <div>
-        <label htmlFor={`${id}-name`} className={label}>
-          Your name{req}
-        </label>
-        <input
-          id={`${id}-name`}
-          name="name"
-          type="text"
-          autoComplete="name"
-          maxLength={MAX.name}
-          required
-          value={name}
-          onChange={(e) => {
-            setName(e.target.value);
-            recheck("name", { ...values, name: e.target.value });
-          }}
-          onBlur={() => blur("name")}
-          aria-invalid={!!errors.name}
-          aria-describedby={`${id}-name-err`}
-          className={cn(input(!!errors.name), "h-12")}
-        />
-        {err("name")}
-      </div>
-
-      {/* Phone (optional) */}
-      <div>
-        <label htmlFor={`${id}-phone`} className={label}>
+      {textField("email", <>Email address{req}</>, "email", "email", "We reply here or on WhatsApp.")}
+      {textField(
+        "phone",
+        <>
           Phone number <span className="font-normal text-muted">(optional)</span>
-        </label>
-        <input
-          id={`${id}-phone`}
-          name="phone"
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          maxLength={MAX.phone}
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          aria-describedby={`${id}-phone-help`}
-          className={cn(input(false), "h-12")}
-        />
-        <p id={`${id}-phone-help`} className="mt-2 text-sm text-muted">
-          So we can call if you prefer.
-        </p>
-      </div>
+        </>,
+        "tel",
+        "tel",
+        "So we can call if you prefer.",
+      )}
 
-      {/* Service chips (radio group) */}
-      <fieldset
-        id={`${id}-service`}
-        aria-describedby={`${id}-service-err`}
-        aria-invalid={!!errors.service}
-        onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && blur("service")}
-        className="scroll-mt-[var(--header-h)]"
-      >
-        <legend className={label}>Service you need{req}</legend>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {f.services.map((s) => {
-            const on = service === s.label;
-            return (
-              <label
-                key={s.label}
-                className={cn(
-                  "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-[15px] font-semibold transition-colors duration-150 select-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#1D4ED8] motion-reduce:transition-none",
-                  on ? "border-navy bg-navy text-white" : errors.service ? "border-[#B91C1C] bg-white text-navy hover:border-navy" : "border-[#CBD5E1] bg-white text-navy hover:border-navy",
-                )}
-              >
-                <input
-                  type="radio"
-                  name="service"
-                  value={s.label}
-                  checked={on}
-                  onChange={() => {
-                    setService(s.label);
-                    recheck("service", { ...values, service: s.label });
-                  }}
-                  className="sr-only"
-                />
-                {on && <Check aria-hidden="true" className="h-4 w-4" strokeWidth={3} />}
+      {/* Service: a normal dropdown, so it behaves the same on every phone. */}
+      <div>
+        <label htmlFor={`${id}-service`} className={labelCls}>
+          Service you need{req}
+        </label>
+        <div className="relative">
+          <select
+            id={`${id}-service`}
+            name="service"
+            required
+            value={values.service}
+            onChange={(e) => set("service", e.target.value)}
+            onBlur={() => blur("service")}
+            aria-invalid={!!errors.service}
+            aria-describedby={`${id}-service-err`}
+            className={cn(box(!!errors.service), "h-12 cursor-pointer appearance-none pr-11", !values.service && "text-placeholder")}
+          >
+            <option value="">Choose a service</option>
+            {f.services.map((s) => (
+              <option key={s.label} value={s.label} className="text-navy">
                 {s.label}
-              </label>
-            );
-          })}
+              </option>
+            ))}
+          </select>
+          <ChevronDown aria-hidden="true" className="pointer-events-none absolute top-1/2 right-4 h-5 w-5 -translate-y-1/2 text-muted" />
         </div>
         {err("service")}
-      </fieldset>
+      </div>
 
       {/* Message */}
       <div>
-        <label htmlFor={`${id}-message`} className={label}>
+        <label htmlFor={`${id}-message`} className={labelCls}>
           Message{req}
         </label>
         <div className="relative">
@@ -248,18 +245,15 @@ export function ContactForm() {
             rows={5}
             maxLength={MAX.message}
             required
-            value={message}
-            onChange={(e) => {
-              setMessage(e.target.value);
-              recheck("message", { ...values, message: e.target.value });
-            }}
+            value={values.message}
+            onChange={(e) => set("message", e.target.value)}
             onBlur={() => blur("message")}
             aria-invalid={!!errors.message}
             aria-describedby={`${id}-message-err ${id}-message-count`}
-            className={cn(input(!!errors.message), "resize-y py-3 pb-8 leading-[1.6]")}
+            className={cn(box(!!errors.message), "resize-y py-3 pb-8 leading-[1.6]")}
           />
           <span id={`${id}-message-count`} aria-hidden="true" className="pointer-events-none absolute right-4 bottom-3 text-xs text-muted tabular-nums">
-            {message.length}/{MAX.message}
+            {values.message.length}/{MAX.message}
           </span>
         </div>
         {err("message")}

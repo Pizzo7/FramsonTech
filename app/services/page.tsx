@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { services } from "@/content/business";
-import { Container, Eyebrow } from "@/components/ui/Section";
+import { Container } from "@/components/ui/Section";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/motion/Reveal";
@@ -23,8 +23,7 @@ export default function ServicesPage() {
       {/* Intro: shared page-top spacing */}
       <section className="page-top bg-white">
         <Container>
-          <Eyebrow>Services</Eyebrow>
-          <h1 className="mt-3 max-w-[640px] text-[32px] leading-[1.15] font-bold tracking-tight text-balance text-navy md:text-[44px]">
+          <h1 className="max-w-[640px] text-[32px] leading-[1.15] font-bold tracking-tight text-balance text-navy md:text-[44px]">
             Everything your business needs to work smarter
           </h1>
           <p className="mt-4 max-w-[640px] text-lg leading-relaxed text-pretty text-muted">

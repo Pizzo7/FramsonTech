@@ -5,9 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Globe, Pause, Play } from "lucide-react";
 import { isFilled, type Project } from "@/data/projects";
 import { cn } from "@/lib/cn";
+import { TiltCard } from "@/components/ui/TiltCard";
 
 /**
- * Project card: edge-to-edge 16:9 thumbnail on navy, then title, description
+ * Project card (tilts towards the mouse for depth): edge-to-edge 16:9 thumbnail on navy, then title, description
  * and a footer row ("View project" + optional live-demo globe button).
  *
  * Video: muted, loop, playsInline, preload="none", poster. The file is not even
@@ -75,11 +76,12 @@ export function ProjectCard({
   const hasDesc = isFilled(p.description);
 
   return (
+    <TiltCard strength={4} lift={6} className="rounded-2xl">
     <article
       ref={cardRef}
       aria-labelledby={`project-${p.id}`}
       className={cn(
-        "group/card flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-brand/40 hover:shadow-[0_8px_24px_rgba(11,27,63,0.08)] motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+        "group/card flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(11,27,63,0.06),0_10px_20px_-12px_rgba(11,27,63,0.18)] transition-[box-shadow,border-color] duration-200 hover:border-brand/40 hover:shadow-[0_8px_18px_-10px_rgba(11,27,63,0.22),0_28px_48px_-24px_rgba(11,27,63,0.40)] motion-reduce:transition-none",
       )}
       onMouseEnter={() => !touch && setHover(true)}
       onMouseLeave={() => setHover(false)}
@@ -169,5 +171,6 @@ export function ProjectCard({
         </div>
       </div>
     </article>
+    </TiltCard>
   );
 }

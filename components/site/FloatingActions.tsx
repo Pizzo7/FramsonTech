@@ -127,13 +127,13 @@ function ChatAssistant({ open, setOpen }: { open: boolean; setOpen: (v: boolean)
         {open && (
           <motion.div
             role="dialog"
-            aria-modal="false"
+            aria-modal="true"
             aria-labelledby={titleId}
             initial={{ opacity: 0, y: 16, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-2 bottom-[calc(92px+env(safe-area-inset-bottom,0px))] z-50 flex max-h-[min(36rem,calc(100dvh-7rem))] origin-bottom-right flex-col overflow-hidden rounded-card bg-white shadow-soft border border-line sm:inset-x-auto sm:right-6 sm:bottom-[calc(96px+env(safe-area-inset-bottom,0px))] sm:w-[24rem]"
+            className="fixed inset-0 z-50 flex h-dvh w-full origin-bottom-right flex-col overflow-hidden border-line bg-white sm:inset-x-auto sm:inset-y-auto sm:right-6 sm:bottom-[calc(96px+env(safe-area-inset-bottom,0px))] sm:h-auto sm:max-h-[min(36rem,calc(100dvh-7rem))] sm:w-[24rem] sm:rounded-card sm:border sm:shadow-soft"
           >
             {/* Header */}
             <div className="flex items-center gap-3 border-b border-line bg-white px-4 py-3.5 text-navy">
@@ -149,10 +149,10 @@ function ChatAssistant({ open, setOpen }: { open: boolean; setOpen: (v: boolean)
               <button
                 type="button"
                 onClick={close}
-                className="flex h-10 w-10 items-center justify-center rounded-btn text-muted transition-colors hover:bg-surface hover:text-navy"
+                aria-label="Close chat"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-btn text-muted transition-colors hover:bg-surface hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:h-10 sm:w-10"
               >
                 <Icon name="close" className="h-5 w-5" />
-                <span className="sr-only">Close chat</span>
               </button>
             </div>
 

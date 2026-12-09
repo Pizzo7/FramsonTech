@@ -13,7 +13,6 @@ export type FaqItem = { id: string; question: string; answer: string; enabled: b
 export const FAQ_SET_ME = "SET ME";
 
 export const faqSection = {
-  label: "FAQ",
   heading: "Questions we often get",
   text: "Cannot find your answer? Message us on WhatsApp.",
   stillTitle: "Still have a question?",

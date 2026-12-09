@@ -23,7 +23,6 @@ export const contactInfo = {
 };
 
 export const contactPage = {
-  label: "Contact",
   heading: "Tell us what you need",
   text: "Send a message and we will reply on WhatsApp.",
 
@@ -38,7 +37,7 @@ export const contactPage = {
 
   form: {
     title: "Send us a message",
-    text: "Fill this in and we will open WhatsApp with your message ready.",
+    text: "Fill this in and we will open WhatsApp with your message ready. We reply on WhatsApp or by email.",
     /** Service chips. `slug` matches /contact?service=... links from the Services page. */
     services: [
       { label: "Website", slugs: ["web"] },

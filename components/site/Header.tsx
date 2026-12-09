@@ -22,7 +22,8 @@ const useHydrated = () =>
 /**
  * Fixed, solid white header (64px) with a 1px bottom border.
  * Desktop: logo · centred links · one "Start a Project" button.
- * Below 1100px (six links need the room): logo · (button from 768px) · menu button that opens a panel.
+ * Below 1100px: logo · (button from 768px) · menu button that opens a drawer
+ * which slides in from the right.
  * Links: grey text; hover turns navy and an underline slides in from the left.
  * The current page keeps its underline and has aria-current="page".
  */
@@ -47,14 +48,33 @@ export function Header() {
   // "Work" only shows when at least one project is visible.
   const links = headerNav.filter((l) => l.href !== "/work" || visibleProjects.length > 0);
 
-  // Mobile menu: Escape and outside tap close it; focus moves into the panel.
+  // Drawer: Escape and outside tap close it; focus moves in and stays inside,
+  // and the page behind it does not scroll.
   useEffect(() => {
     if (!open) return;
-    panelRef.current?.querySelector<HTMLElement>("a")?.focus();
+    const panel = panelRef.current;
+    panel?.querySelector<HTMLElement>("button, a")?.focus();
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setOpen(false);
         toggleRef.current?.focus();
+        return;
+      }
+      if (e.key !== "Tab" || !panel) return;
+      const items = [...panel.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")].filter((el) => el.offsetParent !== null);
+      if (items.length === 0) return;
+      const [first, last] = [items[0], items[items.length - 1]];
+      if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!panel.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
       }
     };
     const onPointer = (e: PointerEvent) => {
@@ -63,6 +83,7 @@ export function Header() {
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onPointer);
     return () => {
+      document.body.style.overflow = prevOverflow;
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onPointer);
     };
@@ -87,7 +108,8 @@ export function Header() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className="fixed inset-0 z-40 bg-[#0B1B3F]/30 min-[1100px]:hidden"
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 z-40 bg-[#0B1B3F]/40 min-[1100px]:hidden"
           />
         )}
       </AnimatePresence>
@@ -163,19 +185,35 @@ export function Header() {
           </div>
         </div>
 
-        {/* Mobile panel: active link has a 3px blue bar on the left and bold text. */}
+        {/* Drawer: slides in from the right. Active link gets a 3px blue bar and bold text. */}
         <AnimatePresence>
           {open && (
             <motion.div
               ref={panelRef}
               id="mobile-menu"
-              initial={{ opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.15 }}
-              className="max-h-[calc(100dvh-var(--header-h))] overflow-y-auto border-t border-[#E2E8F0] bg-white px-4 pt-3 pb-5 min-[1100px]:hidden"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Menu"
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "tween", ease: [0.22, 1, 0.36, 1], duration: 0.28 }}
+              className="fixed top-0 right-0 z-50 flex h-dvh w-[min(20rem,85vw)] flex-col overflow-y-auto border-l border-[#E2E8F0] bg-white px-4 pt-3 pb-6 shadow-[-8px_0_32px_rgba(11,27,63,0.18)] min-[1100px]:hidden motion-reduce:transition-none"
             >
-              <nav aria-label="Mobile">
+              <div className="flex h-[calc(var(--header-h)-1px)] shrink-0 items-center justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    toggleRef.current?.focus();
+                  }}
+                  aria-label="Close menu"
+                  className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-[4px] text-[#0B1B3F] hover:text-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
+                >
+                  <Icon name="close" className="h-5 w-5" />
+                </button>
+              </div>
+              <nav aria-label="Mobile" className="mt-2">
                 <ul className="flex flex-col">
                   {links.map((item) => {
                     const active = isActive(item.href);

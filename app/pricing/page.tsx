@@ -17,7 +17,6 @@ export default function PricingPage() {
   return (
     <>
       <PageHero
-        eyebrow="Pricing"
         title="Clear prices, no surprises"
         text="You always see the price before you start. Pay securely with Mobile Money or card."
       />

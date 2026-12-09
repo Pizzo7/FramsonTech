@@ -5,13 +5,19 @@ import { Icon } from "@/components/ui/Icon";
 import { Container } from "@/components/ui/Section";
 import { bundlePromo, bundleLinkLabel } from "@/config/bundle-promo";
 
+/**
+ * Year for the copyright line. Worked out once when the site is built, so it is
+ * not an "unstable value" during prerendering; it updates on every deploy.
+ */
+const YEAR = new Date().getFullYear();
+
 export function Footer() {
   const { contact } = business;
   return (
     <footer className="bg-navy-deep text-white/75 [&_a:focus-visible]:outline-white">
-      <Container className="grid gap-10 pt-12 pb-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+      <Container className="grid gap-10 pt-10 pb-8 md:grid-cols-2 md:pt-14 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div>
-          <Wordmark tone="light" />
+          <Wordmark tone="light" size="lg" />
           <p className="mt-5 max-w-xs text-sm leading-relaxed">{business.line}</p>
           <p className="mt-3 text-sm font-semibold text-white">{business.tagline}</p>
         </div>
@@ -49,7 +55,7 @@ export function Footer() {
           </ul>
         </div>
 
-        <div>
+        <div className="md:pr-20 xl:pr-0">
           <h2 className="text-sm font-semibold text-white">Get in touch</h2>
           <ul className="mt-4 space-y-3 text-sm">
             <li>
@@ -119,12 +125,14 @@ export function Footer() {
         </div>
       </Container>
 
-      <div className="border-t border-white/10">
-        {/* Below 1280px the fixed chat and back-to-top buttons can sit over this row, so it gets
-            144px of bottom space; wider screens keep the text clear of them anyway. */}
-        <Container className="flex flex-col gap-3 pt-6 pb-36 xl:pb-8 text-xs sm:flex-row sm:items-center sm:justify-between">
-          <p>© {business.name}. All rights reserved.</p>
-          <ul className="flex flex-wrap gap-x-5 gap-y-2">
+      <div>
+        {/* The fixed chat and back-to-top buttons sit bottom-right, so this row keeps
+            clear of them with padding on the right instead of empty space below. */}
+        <Container className="flex flex-col gap-3 pt-2 pb-6 text-xs sm:flex-row sm:items-center sm:justify-between">
+          <p className="pr-20 sm:pr-0">
+            © {YEAR} {business.name}. All rights reserved.
+          </p>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2 pr-20 xl:pr-0">
             <li>
               <Link href="/privacy" className="hover:text-white">
                 Privacy Policy

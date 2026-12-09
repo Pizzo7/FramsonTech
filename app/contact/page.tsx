@@ -21,12 +21,11 @@ export default function ContactPage() {
   return (
     <section
       aria-labelledby="contact-title"
-      className="bg-surface pt-[calc(var(--header-h)+40px)] pb-10 lg:pt-[calc(var(--header-h)+64px)] lg:pb-16"
+      className="page-top bg-surface pb-10 lg:pb-16"
     >
       <div className="mx-auto w-full max-w-[1100px] px-4 md:px-8">
         <div className="mx-auto max-w-[560px] text-center">
-          <p className="text-[13px] font-semibold tracking-[0.08em] text-brand uppercase">{c.label}</p>
-          <h1 id="contact-title" className="mt-3 text-[28px] leading-tight font-bold text-navy md:text-4xl">
+          <h1 id="contact-title" className="text-[28px] leading-tight font-bold text-navy md:text-4xl">
             {c.heading}
           </h1>
           <p className="mt-4 text-base leading-[1.6] text-muted">{c.text}</p>

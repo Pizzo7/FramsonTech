@@ -66,7 +66,7 @@ export function HowWeWork({ id = "how-we-work" }: { id?: string }) {
   return (
     <section aria-labelledby={id} className="py-10 md:py-12 lg:py-14">
       <div className="mx-auto w-full max-w-[1180px] px-5 md:px-8">
-        <SectionHeader id={id} label={cfg.label} title={cfg.heading} text={cfg.text} />
+        <SectionHeader id={id} title={cfg.heading} text={cfg.text} />
 
         <ol ref={listRef} className="relative mt-12 grid gap-6 lg:grid-cols-4 lg:gap-6">
           {/* Grey track + blue fill, placed exactly between the first and last circle. */}

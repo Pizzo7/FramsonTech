@@ -9,7 +9,7 @@
 @theme {
   /* Colours */
   --color-navy: #0b1b3f;        /* headings, dark sections */
-  --color-navy-deep: #0b1b3f;   /* footer, dark sections (same navy) */
+  --color-navy-deep: #07122b;   /* footer (slightly darker than navy) */
   --color-navy-hover: #1e40af;  /* navy button hover (dark blue) */
   --color-brand: #1d4ed8;       /* primary buttons, links, active states */
   --color-royal: #1d4ed8;       /* (same blue; kept so older class names still work) */

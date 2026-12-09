@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <>
-      <PageHero eyebrow="About us" title={business.line} text={business.about ?? undefined} />
+      <PageHero title={business.line} text={business.about ?? undefined} />
 
       <Section labelledBy="about-what">
         <div className="grid gap-12 lg:grid-cols-2">
@@ -25,7 +25,6 @@ export default function AboutPage() {
             <SectionHeading
               id="about-what"
               align="left"
-              eyebrow={business.tagline}
               title={`${business.name}, ${business.location}`}
               text="We help businesses use technology well, from building software and apps to setting up networks and keeping computers running."
             />

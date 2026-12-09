@@ -357,7 +357,6 @@ export const headerNav = [
   { label: "Home", href: "/" },
   { label: "Services", href: "/services" },
   { label: "Work", href: "/work" },
-  { label: "CV Builder", href: "/cv-builder" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];

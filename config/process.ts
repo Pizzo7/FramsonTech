@@ -9,7 +9,6 @@
 export type ProcessIcon = "search" | "pen" | "code" | "rocket" | "message" | "lifebuoy" | "layout" | "wrench";
 
 export const processSection = {
-  label: "How we work",
   heading: "From idea to launch in four clear steps",
   text: "You always know what is happening and what comes next.", // CONFIRM
 

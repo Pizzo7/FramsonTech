@@ -36,7 +36,6 @@ export function ProofStrip() {
                   <Image src={p.poster} alt="" fill sizes="96px" className="object-cover" />
                 </span>
                 <span className="min-w-0">
-                  {p.category && <span className="block text-xs font-semibold tracking-[0.1em] text-[#1D4ED8] uppercase">{p.category}</span>}
                   <span className="block truncate font-semibold text-[#0B1B3F]">{p.name}</span>
                 </span>
               </Link>

@@ -11,7 +11,6 @@ export type WhyIcon = "phone" | "wallet" | "message" | "file" | "layers" | "life
 export type WhyCard = { enabled: boolean; icon: WhyIcon; title: string; text: string; /** Navy card. Keep to one. */ highlight?: boolean };
 
 export const whySection = {
-  label: "Why Framson",
   heading: "Built for businesses in Ghana",
   text: "Simple, clear, and made to work on the devices your customers use.",
 

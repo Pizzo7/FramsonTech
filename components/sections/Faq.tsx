@@ -25,8 +25,7 @@ export function Faq({ page, tone = "white", id = `faq-${page}` }: { page: "home"
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <div className="mx-auto w-full max-w-[820px] px-4 md:px-8">
         <div className="text-center">
-          <p className="text-[13px] font-semibold tracking-[0.08em] text-[#1D4ED8] uppercase">{cfg.label}</p>
-          <h2 id={id} className="mt-3 text-[28px] leading-tight font-bold text-[#0B1B3F] md:text-4xl">
+          <h2 id={id} className="text-[28px] leading-tight font-bold text-[#0B1B3F] md:text-4xl">
             {cfg.heading}
           </h2>
           <p className="mt-4 text-base leading-[1.6] text-[#475569]">{cfg.text}</p>
