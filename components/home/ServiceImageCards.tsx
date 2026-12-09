@@ -9,13 +9,13 @@ import { cn } from "@/lib/cn";
 import { InViewVideo } from "@/components/ui/InViewVideo";
 
 /**
- * Home "Our Services" cards with an image on top (no videos here; the Services
- * page keeps the videos). Cards lift and tilt on hover and slide in from
- * alternating sides. The fifth card spans the full width with the image on the left.
+ * Home "Our Services" grid, from 768px up (phones get <ServiceStack /> instead).
+ * Cards lift and tilt on hover and slide in from alternating sides.
+ * The fifth card spans the full width with the image on the left.
  */
 export function ServiceImageCards() {
   return (
-    <ul className="mt-10 grid gap-6 md:grid-cols-2 lg:gap-8">
+    <ul className="mt-10 hidden gap-6 md:grid md:grid-cols-2 lg:gap-8">
       {serviceCards.map((item, i) => {
         const wide = i === serviceCards.length - 1 && serviceCards.length % 2 === 1;
         return (
