@@ -2,21 +2,22 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { ArrowRight, Globe, Pause, Play } from "lucide-react";
 import { isFilled, type Project } from "@/data/projects";
-import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
-import { BrowserFrame } from "./BrowserFrame";
 
 /**
- * One project card: media in a browser frame + text.
- * Video: muted, loop, inline, poster, preload="none". On desktop it plays on hover
- * or keyboard focus; on touch screens only the card most in view plays (`active`).
- * Pauses off-screen. No autoplay when `autoplay` is false (reduced motion / data saver),
- * but the small play button still works. Clicking the media opens the large view.
+ * Project card: edge-to-edge 2:1 thumbnail on navy, then title, description
+ * and a footer row ("View project" + optional live-demo globe button).
+ *
+ * Video: muted, loop, playsInline, preload="none", poster. The file is not even
+ * attached until the card is near the screen. Desktop: plays on hover or keyboard
+ * focus. Touch: only the card most in view plays (`active`). Pauses off-screen.
+ * No autoplay with reduced motion / data saver (the play badge still works).
  */
 export function ProjectCard({
   project: p,
-  featured = false,
+  wide = false,
   touch,
   autoplay,
   active,
@@ -25,7 +26,7 @@ export function ProjectCard({
   headingLevel = "h3",
 }: {
   project: Project;
-  featured?: boolean;
+  wide?: boolean;
   touch: boolean;
   autoplay: boolean;
   active: boolean;
@@ -35,28 +36,33 @@ export function ProjectCard({
 }) {
   const cardRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [hover, setHover] = useState(false);
+  const [near, setNear] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [hover, setHover] = useState(false);
   const [user, setUser] = useState<"none" | "play" | "pause">("none");
   const [playing, setPlaying] = useState(false);
 
-  // How much of the card is on screen (for touch "most in view" and off-screen pause).
   useEffect(() => {
     const el = cardRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(
+    const nearObs = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "300px 0px" });
+    const seeObs = new IntersectionObserver(
       ([e]) => {
         setVisible(e.isIntersecting);
         onRatio(p.id, e.isIntersecting ? e.intersectionRatio : 0);
       },
       { threshold: [0, 0.25, 0.5, 0.75, 1] },
     );
-    io.observe(el);
-    return () => io.disconnect();
+    nearObs.observe(el);
+    seeObs.observe(el);
+    return () => {
+      nearObs.disconnect();
+      seeObs.disconnect();
+    };
   }, [p.id, onRatio]);
 
   const wants = user === "play" || (user === "none" && autoplay && (touch ? active : hover));
-  const shouldPlay = !!p.video && visible && wants;
+  const shouldPlay = !!p.video && near && visible && wants;
 
   useEffect(() => {
     const v = videoRef.current;
@@ -66,117 +72,100 @@ export function ProjectCard({
   }, [shouldPlay]);
 
   const Heading = headingLevel;
-  const features = p.features.filter(isFilled).slice(0, 6);
-  const chips = [...(p.chips ?? []), ...(p.tags ?? [])].filter(isFilled);
-  const fit = p.fit === "contain" ? "object-contain" : "object-cover";
+  const hasDesc = isFilled(p.description);
 
   return (
     <article
       ref={cardRef}
       aria-labelledby={`project-${p.id}`}
       className={cn(
-        "group/card flex h-full flex-col overflow-hidden rounded-[20px] border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(11,27,63,0.05)] transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[0_2px_4px_rgba(11,27,63,0.06),0_12px_28px_-12px_rgba(11,27,63,0.22)] motion-reduce:transition-none motion-reduce:hover:translate-y-0",
-        featured && "lg:grid lg:grid-cols-[55%_1fr] lg:items-center",
+        "group/card flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-brand/40 hover:shadow-[0_8px_24px_rgba(11,27,63,0.08)] motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+        wide && "lg:grid lg:grid-cols-2",
       )}
+      onMouseEnter={() => !touch && setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      onFocus={() => !touch && setHover(true)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setHover(false)}
     >
-      {/* Media */}
-      <div
-        className="relative bg-[#F4F8FF] p-4 sm:p-6 lg:h-full lg:content-center"
-        onMouseEnter={() => !touch && setHover(true)}
-        onMouseLeave={() => setHover(false)}
-        onFocus={() => !touch && setHover(true)}
-        onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setHover(false)}
-      >
-        <div className="relative">
+      {/* Thumbnail: 2:1, edge to edge, on navy (the popup shows the full picture). Click opens the popup. */}
+      <div className="relative aspect-[2/1] w-full shrink-0 bg-navy">
+        <button
+          type="button"
+          onClick={onOpen}
+          aria-label={`Open ${p.name}`}
+          className="absolute inset-0 block cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
+        >
+          <Image
+            src={p.poster}
+            alt={`${p.name} screens`}
+            fill
+            sizes={wide ? "(min-width: 1024px) 550px, (min-width: 768px) 50vw, 100vw" : "(min-width: 768px) 540px, 100vw"}
+            className="object-cover object-center"
+          />
+          {p.video && (
+            <video
+              ref={videoRef}
+              src={near ? p.video : undefined}
+              poster={p.poster}
+              muted
+              loop
+              playsInline
+              preload="none"
+              disablePictureInPicture
+              aria-hidden="true"
+              tabIndex={-1}
+              onPlay={() => setPlaying(true)}
+              onPause={() => setPlaying(false)}
+              className={cn("absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-300", playing ? "opacity-100" : "opacity-0")}
+            />
+          )}
+        </button>
+
+        {p.video && (
           <button
             type="button"
-            onClick={onOpen}
-            aria-label={`View ${p.name} full size`}
-            className="block w-full cursor-zoom-in rounded-[12px] text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1D4ED8]"
+            onClick={() => setUser(playing ? "pause" : "play")}
+            aria-label={playing ? `Pause ${p.name} video` : `Play ${p.name} video`}
+            className="absolute right-3 bottom-3 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white text-navy shadow-[0_1px_4px_rgba(11,27,63,0.25)] transition-colors hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
-            <BrowserFrame name={p.name}>
-              {p.video ? (
-                <video
-                  ref={videoRef}
-                  src={p.video}
-                  poster={p.poster}
-                  muted
-                  loop
-                  playsInline
-                  preload="none"
-                  disablePictureInPicture
-                  aria-hidden="true"
-                  tabIndex={-1}
-                  onPlay={() => setPlaying(true)}
-                  onPause={() => setPlaying(false)}
-                  className={cn("absolute inset-0 h-full w-full", fit)}
-                />
-              ) : (
-                <Image src={p.poster} alt="" fill sizes={featured ? "(min-width: 1024px) 600px, 100vw" : "(min-width: 768px) 520px, 100vw"} className={fit} />
-              )}
-            </BrowserFrame>
+            {playing ? <Pause aria-hidden="true" className="h-4 w-4" fill="currentColor" /> : <Play aria-hidden="true" className="ml-0.5 h-4 w-4" fill="currentColor" />}
           </button>
-
-          {p.video && (
-            <button
-              type="button"
-              onClick={() => setUser(playing ? "pause" : "play")}
-              aria-label={playing ? `Pause ${p.name} video` : `Play ${p.name} video`}
-              className="absolute right-3 bottom-3 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#0B1B3F] transition-colors hover:text-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
-            >
-              <Icon name={playing ? "pause" : "play"} className={cn("h-4 w-4", !playing && "ml-0.5")} />
-            </button>
-          )}
-        </div>
+        )}
       </div>
 
       {/* Text */}
-      <div className={cn("flex flex-1 flex-col p-6 sm:p-7", featured && "lg:p-10")}>
-        <p className="text-xs font-semibold tracking-[0.12em] text-[#1D4ED8] uppercase">{p.category}</p>
-        <Heading id={`project-${p.id}`} className={cn("mt-2 font-bold tracking-tight text-[#0B1B3F]", featured ? "text-[24px] sm:text-[28px]" : "text-[24px]")}>
+      <div className="flex flex-1 flex-col px-5 pt-4 pb-3">
+        <Heading id={`project-${p.id}`} className="text-xl leading-tight font-bold text-navy">
           {p.name}
         </Heading>
-        {isFilled(p.description) && (
-          <p className={cn("mt-3 leading-relaxed text-[#475569]", featured ? "line-clamp-4" : "line-clamp-3")}>{p.description}</p>
+        {hasDesc && (
+          <p className={cn("mt-1 text-[15px] leading-normal text-muted", wide ? "line-clamp-2 lg:line-clamp-3" : "line-clamp-2")}>
+            {p.description}
+          </p>
         )}
 
-        {features.length > 0 && (
-          <ul className="mt-5 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
-            {features.map((f) => (
-              <li key={f} className="flex items-start gap-2 text-sm leading-5 text-[#0B1B3F]">
-                <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-[#1D4ED8]" />
-                {f}
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {chips.length > 0 && (
-          <ul className="mt-5 flex flex-wrap gap-2" aria-label="Tags">
-            {chips.map((c) => (
-              <li key={c} className="rounded-full border border-[#E2E8F0] bg-[#F4F8FF] px-3 py-1 text-xs font-medium text-[#0B1B3F]">
-                {c}
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {isFilled(p.role) && <p className="mt-5 text-sm text-[#475569]">Our role: {p.role}</p>}
-
-        {isFilled(p.demo) && (
-          <div className="mt-auto pt-6">
+        <div className="mt-auto flex items-center justify-between gap-3 pt-2">
+          <button
+            type="button"
+            onClick={onOpen}
+            className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-sm font-bold text-brand hover:text-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          >
+            View project<span className="sr-only">: {p.name}</span>
+            <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform duration-200 group-hover/card:translate-x-0.5" />
+          </button>
+          {isFilled(p.demo) && (
             <a
               href={p.demo}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`View ${p.name} demo (opens in a new tab)`}
-              className="inline-flex items-center gap-1.5 rounded-[4px] font-semibold text-[#1D4ED8] hover:text-[#1E40AF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
+              aria-label="Open live demo"
+              title={`${p.name} live demo (opens in a new tab)`}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-white text-navy transition-colors hover:border-brand hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             >
-              View demo
-              <Icon name="arrow" className="h-4 w-4" />
+              <Globe aria-hidden="true" className="h-5 w-5" />
             </a>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </article>
   );

@@ -1,35 +1,29 @@
 /**
- * Our Work — the ONE place to add and edit projects.
+ * Selected Projects — the ONE place to add and edit projects.
  *
  * Rules:
- * - Only projects with `show: true` appear (home shows the first 3, /work shows all).
- * - Do not invent descriptions, features, results or links.
- * - Any text that starts with "TODO" is NOT shown on the site. Replace it with real text.
- * - `features`: up to 6 short points (2-4 words each). Empty list = no bullet list.
- * - `poster` is required (shown before the video plays, and for image-only projects).
- * - `fit`: "cover" fills the frame (good for dashboards); "contain" shows the whole picture.
+ * - Only projects with `show: true` appear (home shows the first 4, /work shows all).
+ *   With none, the section and the "Work" link in the header are hidden.
+ * - Do not invent descriptions, numbers, features or links.
+ * - Text that starts with "TODO" is never shown. A missing description hides that line.
+ * - `poster` is required (shown before a video plays, and for image-only projects).
+ * - `tags` is kept for your own notes and is NOT shown anywhere on the site.
  */
 export type Project = {
-  /** Used for keys and links; keep it short, lowercase, with dashes. */
+  /** Used for keys; short, lowercase, with dashes. */
   id: string;
   name: string;
-  /** Short label, e.g. "Education", "Campus services", "Health". Also used by the /work filter. */
-  category: string;
-  /** 1-3 plain sentences. */
-  description: string;
-  /** What Framson did, e.g. "Design and build". Optional. */
+  /** Optional short label, used by the /work filter (shown only with 2+ categories). */
+  category?: string;
+  description?: string;
+  /** What Framson did. Shown in the popup; hidden while it is "TODO". */
   role?: string;
-  /** Up to 6 short points. */
-  features: string[];
-  /** Small tags shown as chips, e.g. "Admin dashboard", "Mobile app". */
-  chips?: string[];
-  /** Extra keywords (tech, topics). Shown as chips with `chips`. */
-  tags?: string[];
   poster: string;
   video?: string;
-  /** Public link to a live demo. Optional. */
+  /** Public link to a live demo. Optional; shows the globe button. */
   demo?: string;
-  fit?: "cover" | "contain";
+  /** Not rendered. */
+  tags?: string[];
   show: boolean;
 };
 
@@ -37,11 +31,9 @@ export const projects: Project[] = [
   {
     id: "campus-express",
     name: "Campus Express",
-    category: "Campus services",
-    description: "TODO: one to three sentences about what Campus Express does.",
-    role: "TODO: what Framson did, e.g. Design and build",
-    features: ["TODO: feature", "TODO: feature", "TODO: feature"],
-    chips: ["TODO: e.g. Website", "TODO: e.g. Admin dashboard"],
+    category: "Logistics",
+    description: "Multi-tenant logistics and white-label SaaS platform for businesses.",
+    role: "TODO: what Framson did",
     poster: "/projects/campus-express.jpg",
     video: "/projects/campus-express.mp4",
     show: true,
@@ -50,10 +42,9 @@ export const projects: Project[] = [
     id: "htu-attachment",
     name: "HTU Attachment",
     category: "Education",
-    description: "TODO: one to three sentences about what this system does.",
+    description:
+      "Industrial attachment management for Ho Technical University, with portals for admins, companies, lecturers and students.",
     role: "TODO: what Framson did",
-    features: ["TODO: feature", "TODO: feature", "TODO: feature"],
-    chips: ["TODO: e.g. Admin dashboard"],
     poster: "/projects/htu-attachment.jpg",
     video: "/projects/htu-attachment.mp4",
     show: true,
@@ -62,12 +53,19 @@ export const projects: Project[] = [
     id: "salusmate",
     name: "SalusMate",
     category: "Health",
-    description: "TODO: one to three sentences about what SalusMate does.",
+    description: "Cross-platform telehealth and healthcare management app.",
     role: "TODO: what Framson did",
-    features: ["TODO: feature", "TODO: feature", "TODO: feature"],
-    chips: ["TODO: e.g. Mobile app"],
-    poster: "/projects/salusmate.jpg",
-    fit: "contain",
+    poster: "/projects/salusmate-poster.jpg",
+    video: "/projects/salusmate_thumbnail.mp4",
+    show: true,
+  },
+  {
+    id: "xpeng-ghana",
+    name: "XPENG Ghana",
+    // TODO: add a one-line description and (optionally) a category and demo link.
+    role: "TODO: what Framson did",
+    poster: "/projects/xpeng-ghana.jpg",
+    video: "/projects/xpeng-ghana.mp4",
     show: true,
   },
 ];

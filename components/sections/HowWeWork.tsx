@@ -10,7 +10,6 @@ import { business } from "@/content/business";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Reveal } from "@/components/motion/Reveal";
 import { cn } from "@/lib/cn";
-import { SECTION_ICONS } from "./icons";
 
 type Track = { horizontal: boolean; x: number; y: number; length: number };
 
@@ -95,9 +94,7 @@ export function HowWeWork({ id = "how-we-work" }: { id?: string }) {
           )}
 
           {cfg.steps.map((step, i) => {
-            const Icon = SECTION_ICONS[step.icon];
             const on = i < allReached;
-            const n = String(i + 1).padStart(2, "0");
             return (
               <li key={step.title} className="relative grid grid-cols-[40px_minmax(0,1fr)] gap-4 lg:grid-cols-1 lg:grid-rows-[auto_1fr] lg:justify-items-center lg:gap-6">
                 {/* Timeline circle */}
@@ -116,18 +113,7 @@ export function HowWeWork({ id = "how-we-work" }: { id?: string }) {
 
                 <Reveal duration={0.5} delay={reduce ? 0 : i * 0.08} className="h-full w-full min-w-0">
                   <div className="h-full rounded-[16px] border border-[#E2E8F0] bg-white p-6 transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[0_8px_20px_-10px_rgba(11,27,63,0.25)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-                    <div className="flex items-start justify-between gap-3">
-                      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[14px] border border-[#E2E8F0] bg-[#F4F8FF] text-[#1D4ED8]">
-                        <Icon aria-hidden="true" className="h-6 w-6" strokeWidth={2} />
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className="text-5xl leading-none font-extrabold text-transparent [-webkit-text-stroke:1.5px_#93C5FD]"
-                      >
-                        {n}
-                      </span>
-                    </div>
-                    <h3 className="mt-5 text-xl font-bold text-[#0B1B3F]">
+                    <h3 className="text-xl font-bold text-[#0B1B3F]">
                       <span className="sr-only">Step {i + 1}: </span>
                       {step.title}
                     </h3>

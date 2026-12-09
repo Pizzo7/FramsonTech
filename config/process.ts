@@ -4,6 +4,7 @@
  * Do not add prices, timeframes or the word "free" unless you mean them.
  *
  * Icons (Lucide): "search" | "pen" | "code" | "rocket" | "message" | "lifebuoy" | "layout" | "wrench"
+ * (The step cards do not show icons at the moment; the field is kept so you can bring them back.)
  */
 export type ProcessIcon = "search" | "pen" | "code" | "rocket" | "message" | "lifebuoy" | "layout" | "wrench";
 
