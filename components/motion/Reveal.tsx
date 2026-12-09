@@ -20,11 +20,14 @@ export function Reveal({
   children,
   delay = 0,
   from = "up",
+  duration = 0.75,
   className,
 }: {
   children: React.ReactNode;
   delay?: number;
   from?: RevealFrom;
+  /** Seconds. */
+  duration?: number;
   className?: string;
 }) {
   const o = OFFSET[from];
@@ -34,7 +37,7 @@ export function Reveal({
       initial={{ opacity: 0, x: o.x, y: o.y }}
       whileInView={{ opacity: 1, x: 0, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -60px 0px" }}
-      transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1], delay }}
+      transition={{ duration, ease: [0.22, 1, 0.36, 1], delay }}
     >
       {children}
     </motion.div>

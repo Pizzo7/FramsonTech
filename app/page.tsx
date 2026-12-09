@@ -10,7 +10,7 @@ import { VideoPlayer } from "@/components/ui/VideoPlayer";
 import { DemoVideo } from "@/components/cv/DemoVideo";
 import { Card } from "@/components/ui/Card";
 import { ContactCta } from "@/components/site/ContactCta";
-import { SelectedProjects } from "@/components/home/SelectedProjects";
+import { ProjectShowcase } from "@/components/work/ProjectShowcase";
 import { BundlePromo } from "@/components/home/BundlePromo";
 
 export default function HomePage() {
@@ -79,8 +79,8 @@ export default function HomePage() {
         </Reveal>
       </Section>
 
-      {/* SELECTED PROJECTS (hidden until data/projects.ts has show: true items) */}
-      <SelectedProjects />
+      {/* OUR WORK: first 3 projects from data/projects.ts (hidden if none have show: true) */}
+      <ProjectShowcase variant="home" />
 
       {/* HOW WE WORK */}
       <Section labelledBy="process-title">
