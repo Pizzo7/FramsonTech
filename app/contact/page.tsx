@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { business } from "@/content/business";
-import { PageHero, Section } from "@/components/ui/Section";
-import { Icon, type IconKey } from "@/components/ui/Icon";
-import { ContactForm } from "@/components/site/ContactForm";
-import { Card } from "@/components/ui/Card";
-import { Reveal } from "@/components/motion/Reveal";
+import { contactPage } from "@/config/contact";
+import { ContactPanel } from "@/components/contact/ContactPanel";
+import { ContactForm } from "@/components/contact/ContactForm";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -13,71 +11,44 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
 };
 
+/**
+ * Contact page: centred header, then one split card.
+ * Desktop: navy panel (5/12) left, white form (7/12) right.
+ * Mobile: the form first, then the navy panel.
+ */
 export default function ContactPage() {
-  const { contact } = business;
-  const items: { icon: IconKey; label: string; value: string; href?: string; external?: boolean }[] = [
-    { icon: "whatsapp", label: "WhatsApp", value: contact.whatsapp.display, href: contact.whatsapp.href, external: true },
-    { icon: "phone", label: "Phone", value: contact.phone.display, href: contact.phone.href },
-    ...(contact.email ? [{ icon: "mail" as const, label: "Email", value: contact.email, href: `mailto:${contact.email}` }] : []),
-    { icon: "pin", label: "Location", value: business.location },
-    ...(business.hours ? [{ icon: "clock" as const, label: "Hours", value: business.hours }] : []),
-  ];
-
+  const c = contactPage;
   return (
-    <>
-      <PageHero
-        eyebrow="Contact"
-        title="Let's build together"
-        text="Tell us what you need. The quickest way to reach us is WhatsApp."
-      />
-      <Section>
-        <div className="grid gap-12 lg:grid-cols-[1fr_1.3fr]">
-          <Reveal from="left">
-            <h2 className="text-2xl font-bold text-navy">Reach us directly</h2>
-            <ul className="mt-6 grid gap-4">
-              {items.map((it) => {
-                const inner = (
-                  <>
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-btn bg-brand-tint text-brand">
-                      <Icon name={it.icon} className="h-5 w-5" />
-                    </span>
-                    <span>
-                      <span className="block text-sm text-muted">{it.label}</span>
-                      <span className="block text-lg font-semibold text-navy">{it.value}</span>
-                    </span>
-                  </>
-                );
-                const cls = "flex h-full items-center gap-4 rounded-card p-5";
-                return (
-                  <li key={it.label}>
-                    <Card strength={4}>
-                      {it.href ? (
-                        <a href={it.href} {...(it.external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className={cls}>
-                          {inner}
-                        </a>
-                      ) : (
-                        <div className={cls}>{inner}</div>
-                      )}
-                    </Card>
-                  </li>
-                );
-              })}
-            </ul>
-          </Reveal>
+    <section
+      aria-labelledby="contact-title"
+      className="bg-surface pt-[calc(var(--header-h)+40px)] pb-10 lg:pt-[calc(var(--header-h)+64px)] lg:pb-16"
+    >
+      <div className="mx-auto w-full max-w-[1100px] px-4 md:px-8">
+        <div className="mx-auto max-w-[560px] text-center">
+          <p className="text-[13px] font-semibold tracking-[0.08em] text-brand uppercase">{c.label}</p>
+          <h1 id="contact-title" className="mt-3 text-[28px] leading-tight font-bold text-navy md:text-4xl">
+            {c.heading}
+          </h1>
+          <p className="mt-4 text-base leading-[1.6] text-muted">{c.text}</p>
+        </div>
 
-          <Reveal from="right" delay={0.1}>
-            <div className="rounded-card border border-line bg-surface p-6 sm:p-10">
-              <h2 className="text-2xl font-bold text-navy">Send us a message</h2>
-              <p className="mt-2 text-muted">Fill this in and we will open WhatsApp with your message ready.</p>
+        <div className="mt-12 grid overflow-hidden rounded-3xl border border-line bg-white shadow-[0_12px_32px_rgba(11,27,63,0.08)] lg:grid-cols-12">
+          <div className="lg:order-2 lg:col-span-7">
+            <div className="p-6 lg:p-12">
+              <h2 className="text-2xl font-bold text-navy">{c.form.title}</h2>
+              <p className="mt-2 text-base leading-[1.6] text-muted">{c.form.text}</p>
               <div className="mt-8">
-                <Suspense fallback={<div className="h-96" />}>
+                <Suspense fallback={<div className="h-[560px]" />}>
                   <ContactForm />
                 </Suspense>
               </div>
             </div>
-          </Reveal>
+          </div>
+          <div className="lg:order-1 lg:col-span-5">
+            <ContactPanel />
+          </div>
         </div>
-      </Section>
-    </>
+      </div>
+    </section>
   );
 }

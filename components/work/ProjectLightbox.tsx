@@ -23,6 +23,7 @@ export function ProjectLightbox({
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const p = index === null ? null : items[index];
   const many = items.length > 1;
 
@@ -32,6 +33,8 @@ export function ProjectLightbox({
     if (p && !d.open) {
       d.showModal();
       document.body.style.overflow = "hidden";
+      // Start on the Close button (not the video), so arrow keys move between projects.
+      closeRef.current?.focus();
     }
     if (!p && d.open) d.close();
   }, [p]);
@@ -74,8 +77,8 @@ export function ProjectLightbox({
               <img key={p.id} src={p.poster} alt={`${p.name} screens`} className="absolute inset-0 h-full w-full object-contain" />
             )}
             <button
+              ref={closeRef}
               type="button"
-              autoFocus
               onClick={() => ref.current?.close()}
               className="absolute top-3 right-3 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white text-navy shadow-[0_1px_4px_rgba(11,27,63,0.25)] hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >

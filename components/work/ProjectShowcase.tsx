@@ -12,16 +12,17 @@ import { ProjectLightbox } from "./ProjectLightbox";
 
 /**
  * "Selected Projects" on a soft blue background.
- * Home: first 4 visible projects + an outline "See all work" button.
+ * Home: first 3 visible projects + an outline "See all work" button (only when /work has more).
  * /work: all projects, a category filter (only with 2+ categories), and a
  * navy "Want something like this? Let's talk" button.
- * Grid: 2 columns from 768px, 1 on mobile. With an odd number of cards, the last
- * one spans both columns on desktop (thumbnail left, text right).
+ * Grid: 3 columns from 1024px, 2 from 640px, 1 on mobile. All cards the same size.
  * Hidden when no project has show: true.
  */
 export function ProjectShowcase({ variant }: { variant: "home" | "page" }) {
   const isPage = variant === "page";
-  const all = useMemo(() => (isPage ? visibleProjects : visibleProjects.slice(0, 4)), [isPage]);
+  const all = useMemo(() => (isPage ? visibleProjects : visibleProjects.slice(0, 3)), [isPage]);
+  // Home: show "See all work" only when /work has more projects than the home preview.
+  const moreOnWorkPage = visibleProjects.length > all.length;
   const categories = useMemo(() => [...new Set(all.map((p) => p.category).filter((c): c is string => !!c))], [all]);
   const [filter, setFilter] = useState("All");
   const list = filter === "All" ? all : all.filter((p) => p.category === filter);
@@ -47,12 +48,9 @@ export function ProjectShowcase({ variant }: { variant: "home" | "page" }) {
   if (all.length === 0) return null;
 
   const Title = isPage ? "h1" : "h2";
-  const oddLast = list.length % 2 === 1 && list.length > 1;
-
   const card = (p: Project, i: number) => (
     <ProjectCard
       project={p}
-      wide={oddLast && i === list.length - 1}
       touch={touch}
       autoplay={autoplay}
       active={activeId === p.id}
@@ -64,7 +62,7 @@ export function ProjectShowcase({ variant }: { variant: "home" | "page" }) {
 
   return (
     <section aria-labelledby={`work-title-${variant}`} className={cn("bg-surface", isPage ? "page-top" : "py-10 md:py-12 lg:py-14")}>
-      <div className="mx-auto w-full max-w-[1100px] px-5 md:px-8">
+      <div className="mx-auto w-full max-w-[1200px] px-5 md:px-8">
         {/* Header */}
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-semibold tracking-[0.14em] text-brand uppercase">Our work</p>
@@ -95,9 +93,9 @@ export function ProjectShowcase({ variant }: { variant: "home" | "page" }) {
         )}
 
         {/* Grid. `key` restarts the fade when the filter changes. */}
-        <ul key={filter} className="mt-8 grid gap-5 md:grid-cols-2">
+        <ul key={filter} className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((p, i) => (
-            <li key={p.id} className={cn("h-full", oddLast && i === list.length - 1 && "lg:col-span-2")}>
+            <li key={p.id} className="h-full">
               <Reveal duration={0.3} delay={i * 0.08} className="h-full">
                 {card(p, i)}
               </Reveal>
@@ -106,7 +104,7 @@ export function ProjectShowcase({ variant }: { variant: "home" | "page" }) {
         </ul>
 
         {/* Bottom action */}
-        <div className="mt-8 flex justify-center">
+        <div className="mt-8 flex justify-center empty:hidden">
           {isPage ? (
             <Link
               href="/contact"
@@ -115,7 +113,7 @@ export function ProjectShowcase({ variant }: { variant: "home" | "page" }) {
               Want something like this? Let&apos;s talk
               <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Link>
-          ) : (
+          ) : moreOnWorkPage ? (
             <Link
               href="/work"
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-btn border border-navy bg-white px-6 py-3 text-[0.95rem] font-semibold text-navy transition duration-200 hover:-translate-y-px hover:bg-navy hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
@@ -123,7 +121,7 @@ export function ProjectShowcase({ variant }: { variant: "home" | "page" }) {
               See all work
               <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Link>
-          )}
+          ) : null}
         </div>
       </div>
 

@@ -1,3 +1,4 @@
+import { contactInfo } from "@/config/contact";
 /**
  * ONE PLACE FOR ALL BUSINESS TEXT, CONTACTS AND PRICES.
  *
@@ -27,24 +28,16 @@ export const business = {
   tagline: "Build. Automate. Grow.",
   line: "Your Digital Transformation & Technology Partner.",
   siteUrl: "https://www.framsontech.com",
-  location: "Accra, Ghana",
+  location: contactInfo.location,
 
+  // Contact details live in config/contact.ts.
   contact: {
-    // Settled by the owner's brief on 2026-12-09.
-    whatsapp: {
-      display: "059 881 6891",
-      href: "https://wa.me/233598816891",
-    },
-    phone: {
-      display: "055 077 2264",
-      href: "tel:+233550772264",
-    },
-    // TODO(owner): add your enquiry email, e.g. "hello@framsontech.com"
-    email: null as string | null,
+    whatsapp: contactInfo.whatsapp,
+    phone: contactInfo.phone,
+    email: contactInfo.email,
   },
 
-  // TODO(owner): e.g. "Mon–Fri, 8:00am – 5:00pm"
-  hours: null as string | null,
+  hours: contactInfo.hours,
 
   // TODO(owner): add real links, e.g. { label: "LinkedIn", href: "https://..." }
   socials: [] as { label: string; href: string }[],

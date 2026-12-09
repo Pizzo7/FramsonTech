@@ -8,6 +8,9 @@
  * - Text that starts with "TODO" is never shown. A missing description hides that line.
  * - `poster` is required (shown before a video plays, and for image-only projects).
  * - `tags` is kept for your own notes and is NOT shown anywhere on the site.
+ * - Thumbnails are 16:9. `thumbFit`/`thumbPosition` control cropping on the cards:
+ *   "cover" fills the frame (default), "contain" shows the whole picture on navy.
+ *   `thumbPosition` is a CSS object-position, e.g. "left top" keeps a sidebar and header visible.
  */
 export type Project = {
   /** Used for keys; short, lowercase, with dashes. */
@@ -24,6 +27,8 @@ export type Project = {
   demo?: string;
   /** Not rendered. */
   tags?: string[];
+  thumbFit?: "cover" | "contain";
+  thumbPosition?: string;
   show: boolean;
 };
 
@@ -36,6 +41,8 @@ export const projects: Project[] = [
     role: "TODO: what Framson did",
     poster: "/projects/campus-express.jpg",
     video: "/projects/campus-express.mp4",
+    thumbFit: "cover",
+    thumbPosition: "left top",
     show: true,
   },
   {
@@ -47,6 +54,8 @@ export const projects: Project[] = [
     role: "TODO: what Framson did",
     poster: "/projects/htu-attachment.jpg",
     video: "/projects/htu-attachment.mp4",
+    thumbFit: "cover",
+    thumbPosition: "left top",
     show: true,
   },
   {
