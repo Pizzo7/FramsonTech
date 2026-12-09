@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/motion/Reveal";
 import { sideFor } from "@/components/motion/reveal-side";
 import { cn } from "@/lib/cn";
+import { InViewVideo } from "@/components/ui/InViewVideo";
 
 /**
  * Home "Our Services" cards with an image on top (no videos here; the Services
@@ -24,6 +25,14 @@ export function ServiceImageCards() {
                 {/* 16:9 image. On the wide card it fills the left column on a navy background
                     (object-contain, so words in the image are never cropped). */}
                 <div className={cn("relative aspect-video w-full shrink-0 overflow-hidden bg-[#0B1B3F]", wide && "md:aspect-auto md:h-full md:min-h-64")}>
+                  {item.video ? (
+                    <InViewVideo
+                      src={item.video.src}
+                      poster={item.video.poster}
+                      label={item.video.label}
+                      className="transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                    />
+                  ) : (
                   <Image
                     src={item.image.src}
                     alt={item.image.alt}
@@ -31,6 +40,7 @@ export function ServiceImageCards() {
                     sizes={wide ? "(min-width: 768px) 55vw, 100vw" : "(min-width: 768px) 50vw, 100vw"}
                     className={cn(wide ? "object-cover md:object-contain" : "object-cover", "transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100")}
                   />
+                  )}
                 </div>
                 <div className="flex flex-1 flex-col p-5 md:p-7">
                   <h3 className="text-xl leading-snug font-bold tracking-tight text-navy sm:text-[1.35rem]">{item.title}</h3>

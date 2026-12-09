@@ -172,6 +172,8 @@ export const serviceCards: {
   summary: string;
   points: [string, string, string];
   image: { src: string; alt: string };
+  /** Optional looping video shown instead of the image (plays when scrolled into view). */
+  video?: { src: string; poster: string; label: string };
 }[] = [
   {
     slug: "web",
@@ -200,6 +202,11 @@ export const serviceCards: {
     summary: "Reliable office networks, set up and maintained.",
     points: ["LAN and Wi-Fi", "Routers and switches", "Troubleshooting"],
     image: { src: "/images/networking.png", alt: "Blue network cables plugged into a server rack" },
+    video: {
+      src: "/framson-website-kit/videos/4-networking.mp4",
+      poster: "/brand/thumbnails/4-networking-thumb.jpg",
+      label: "Networking & IT Infrastructure video",
+    },
   },
   {
     slug: "support",
@@ -230,11 +237,6 @@ export const cvHowItWorks = {
     "Demo of the CV builder: upload, AI improves wording, preview, pay with Mobile Money or card, download PDF.",
 };
 
-export const showreel = {
-  title: "See what we do",
-  video: "/brand/videos/1-hero-loop.mp4",
-  poster: "/brand/thumbnails/1-hero-loop-thumb.jpg",
-};
 
 // "How we work" text lives in config/process.ts; "Why Framson" in config/why-us.ts.
 
@@ -357,12 +359,18 @@ export function getProduct(id: ProductId) {
 // Projects live in data/projects.ts (only items with show: true are displayed).
 
 /** Links in the top header bar. */
+/** Links in the top header bar (desktop and mobile menu). "Work" hides when no projects are visible. */
 export const headerNav = [
   { label: "Home", href: "/" },
   { label: "Services", href: "/services" },
+  { label: "Work", href: "/work" },
+  { label: "CV Builder", href: "/cv-builder" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
+
+/** The one button in the header. */
+export const headerCta = { label: "Start a Project", href: "/contact" };
 
 /** Links in the footer "Company" column. */
 export const nav = [

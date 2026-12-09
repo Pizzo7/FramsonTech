@@ -1,11 +1,10 @@
-import { showreel, cvDemo, getProduct } from "@/content/business";
+import { cvDemo, getProduct } from "@/content/business";
 import { Hero } from "@/components/hero/Hero";
 import { OurServices } from "@/components/home/OurServices";
 import { ButtonLink } from "@/components/ui/Button";
-import { Container, Section, SectionHeading } from "@/components/ui/Section";
+import { Container } from "@/components/ui/Section";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/motion/Reveal";
-import { VideoPlayer } from "@/components/ui/VideoPlayer";
 import { DemoVideo } from "@/components/cv/DemoVideo";
 import { ContactCta } from "@/components/site/ContactCta";
 import { HowWeWork } from "@/components/sections/HowWeWork";
@@ -57,23 +56,6 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* SHOWREEL */}
-      <Section labelledBy="showreel-title" className="bg-surface">
-        <SectionHeading
-          id="showreel-title"
-          title={showreel.title}
-          text="A short look at the kind of digital products we design and build."
-        />
-        <Reveal from="right" className="mx-auto mt-10 max-w-4xl">
-          <VideoPlayer
-            src={showreel.video}
-            poster={showreel.poster}
-            title="Framson Technologies showreel"
-            sizes="(min-width: 1024px) 896px, 100vw"
-            className="shadow-soft"
-          />
-        </Reveal>
-      </Section>
 
       {/* OUR WORK: first 3 projects from data/projects.ts (hidden if none have show: true) */}
       <ProjectShowcase variant="home" />

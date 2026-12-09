@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { headerNav, home } from "@/content/business";
+import { headerCta, headerNav } from "@/content/business";
+import { visibleProjects } from "@/data/projects";
 import { Icon } from "@/components/ui/Icon";
 import { Wordmark } from "./Wordmark";
 import { cn } from "@/lib/cn";
@@ -20,8 +21,8 @@ const useHydrated = () =>
 
 /**
  * Fixed, solid white header (64px) with a 1px bottom border.
- * Desktop (1024px and up): logo · centred links · "Build your CV" + "Let's Build Together".
- * Below 1024px: logo · (button from 768px) · menu button that opens a panel.
+ * Desktop: logo · centred links · one "Start a Project" button.
+ * Below 1100px (six links need the room): logo · (button from 768px) · menu button that opens a panel.
  * Links: grey text; hover turns navy and an underline slides in from the left.
  * The current page keeps its underline and has aria-current="page".
  */
@@ -43,7 +44,8 @@ export function Header() {
   // Active for the page itself and anything nested under it (e.g. /services/web).
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
-  const cv = home.secondaryCta;
+  // "Work" only shows when at least one project is visible.
+  const links = headerNav.filter((l) => l.href !== "/work" || visibleProjects.length > 0);
 
   // Mobile menu: Escape and outside tap close it; focus moves into the panel.
   useEffect(() => {
@@ -68,7 +70,7 @@ export function Header() {
 
   // Close the panel if the window grows to desktop size.
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)");
+    const mq = window.matchMedia("(min-width: 1100px)");
     const onChange = () => mq.matches && setOpen(false);
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
@@ -85,7 +87,7 @@ export function Header() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className="fixed inset-0 z-40 bg-[#0B1B3F]/30 lg:hidden"
+            className="fixed inset-0 z-40 bg-[#0B1B3F]/30 min-[1100px]:hidden"
           />
         )}
       </AnimatePresence>
@@ -108,9 +110,9 @@ export function Header() {
           {/* Desktop links, centred in the header.
               `key` re-creates them right after hydration so the active link is right even on
               pages that were rendered ahead of time for another address (e.g. the 404 page). */}
-          <nav aria-label="Main" className="absolute left-1/2 hidden -translate-x-1/2 lg:block">
+          <nav aria-label="Main" className="absolute left-1/2 hidden -translate-x-1/2 min-[1100px]:block">
             <ul key={hydrated ? "client" : "server"} className="flex items-center gap-5">
-              {headerNav.map((item) => (
+              {links.map((item) => (
                 <li key={item.href}>
                   <NavLink href={item.href} active={isActive(item.href)}>
                     {item.label}
@@ -122,9 +124,9 @@ export function Header() {
 
           {/* Right side */}
           <div key={hydrated ? "client" : "server"} className="relative z-10 flex items-center gap-5">
-            {/* The only button in the header: Build your CV (from 768px; in the menu on phones). */}
+            {/* The only button in the header (from 768px; full width in the menu on phones). */}
             <div className="hidden md:block">
-              <CvButton href={cv.href} label={cv.label} active={isActive(cv.href)} />
+              <StartButton />
             </div>
 
             {/* Menu button: three lines that turn into an X */}
@@ -134,7 +136,7 @@ export function Header() {
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
               aria-controls="mobile-menu"
-              className="relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[4px] text-[#0B1B3F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] lg:hidden"
+              className="relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[4px] text-[#0B1B3F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] min-[1100px]:hidden"
             >
               <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
               <span aria-hidden="true" className="relative block h-3.5 w-5">
@@ -171,11 +173,11 @@ export function Header() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.15 }}
-              className="max-h-[calc(100dvh-var(--header-h))] overflow-y-auto border-t border-[#E2E8F0] bg-white px-4 pt-3 pb-5 lg:hidden"
+              className="max-h-[calc(100dvh-var(--header-h))] overflow-y-auto border-t border-[#E2E8F0] bg-white px-4 pt-3 pb-5 min-[1100px]:hidden"
             >
               <nav aria-label="Mobile">
                 <ul className="flex flex-col">
-                  {headerNav.map((item) => {
+                  {links.map((item) => {
                     const active = isActive(item.href);
                     return (
                       <li key={item.href}>
@@ -198,7 +200,7 @@ export function Header() {
                   })}
                 </ul>
                 <div className="mt-4">
-                  <CvButton href={cv.href} label={cv.label} active={isActive(cv.href)} full onNavigate={() => setOpen(false)} />
+                  <StartButton full onNavigate={() => setOpen(false)} />
                 </div>
               </nav>
             </motion.div>
@@ -230,35 +232,18 @@ function NavLink({ href, active, children }: { href: string; active: boolean; ch
   );
 }
 
-/**
- * Solid blue "Build your CV" button with a file icon; the arrow nudges right on hover.
- * On the CV Builder page it gets aria-current="page" and a light blue ring.
- */
-function CvButton({
-  href,
-  label,
-  active,
-  full = false,
-  onNavigate,
-}: {
-  href: string;
-  label: string;
-  active: boolean;
-  full?: boolean;
-  onNavigate?: () => void;
-}) {
+/** "Start a Project": solid navy, white text, arrow, 44px high, 10px corners. Links to /contact. */
+function StartButton({ full = false, onNavigate }: { full?: boolean; onNavigate?: () => void }) {
   return (
     <Link
-      href={href}
+      href={headerCta.href}
       onClick={onNavigate}
-      aria-current={active ? "page" : undefined}
       className={cn(
-        "group inline-flex items-center justify-center gap-2 rounded-btn bg-[#1D4ED8] font-semibold whitespace-nowrap text-white transition-colors duration-200 hover:bg-[#1E40AF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] aria-[current=page]:ring-4 aria-[current=page]:ring-[#DBEAFE]",
-        full ? "flex min-h-12 w-full px-5 text-base" : "h-10 px-4 text-sm",
+        "group inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-[#0B1B3F] px-5 text-sm font-semibold whitespace-nowrap text-white transition-colors duration-200 hover:bg-[#16294f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]",
+        full && "flex w-full text-base",
       )}
     >
-      <Icon name="file" className="h-4 w-4" />
-      {label}
+      {headerCta.label}
       <Icon name="arrow" className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
     </Link>
   );
