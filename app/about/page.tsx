@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { business, services, process } from "@/content/business";
+import { business, services } from "@/content/business";
 import { PageHero, Section, SectionHeading } from "@/components/ui/Section";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/motion/Reveal";
-import { sideFor } from "@/components/motion/reveal-side";
 import { Card } from "@/components/ui/Card";
 import { ContactCta } from "@/components/site/ContactCta";
+import { HowWeWork } from "@/components/sections/HowWeWork";
 
 export const metadata: Metadata = {
   title: "About",
@@ -46,22 +46,7 @@ export default function AboutPage() {
         </div>
       </Section>
 
-      <Section className="bg-surface" labelledBy="about-how">
-        <SectionHeading id="about-how" eyebrow="How we work" title="Discuss. Plan. Build. Support." />
-        <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {process.map((step, i) => (
-            <li key={step.title}>
-              <Reveal from={sideFor(i)} delay={i * 0.06} className="h-full">
-                <Card className="p-6">
-                  <p className="text-sm font-bold text-brand">Step {i + 1}</p>
-                  <h3 className="mt-2 text-lg font-bold text-navy">{step.title}</h3>
-                  <p className="mt-2 text-muted">{step.text}</p>
-                </Card>
-              </Reveal>
-            </li>
-          ))}
-        </ol>
-      </Section>
+      <HowWeWork id="about-how" />
 
       <div className="pt-10 md:pt-12 lg:pt-14">
         <ContactCta />

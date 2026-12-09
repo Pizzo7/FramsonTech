@@ -236,28 +236,7 @@ export const showreel = {
   poster: "/brand/thumbnails/1-hero-loop-thumb.jpg",
 };
 
-export const process: { icon: IconName; title: string; text: string }[] = [
-  {
-    icon: "chat",
-    title: "Discuss",
-    text: "We listen to your goals, your challenges and what you want to achieve.",
-  },
-  {
-    icon: "plan",
-    title: "Plan",
-    text: "We agree on what to build, the timeline and the cost before work starts.",
-  },
-  {
-    icon: "build",
-    title: "Build",
-    text: "We design, build and test your solution, and keep you updated along the way.",
-  },
-  {
-    icon: "lifebuoy",
-    title: "Support",
-    text: "After launch, we help with fixes, updates and questions.",
-  },
-];
+// "How we work" text lives in config/process.ts; "Why Framson" in config/why-us.ts.
 
 /* ------------------------------------------------------------------ */
 /* Paid products                                                       */

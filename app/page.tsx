@@ -1,15 +1,15 @@
-import { process, showreel, cvDemo, getProduct, formatGhs } from "@/content/business";
+import { showreel, cvDemo, getProduct } from "@/content/business";
 import { Hero } from "@/components/hero/Hero";
 import { OurServices } from "@/components/home/OurServices";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container, Section, SectionHeading } from "@/components/ui/Section";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/motion/Reveal";
-import { sideFor } from "@/components/motion/reveal-side";
 import { VideoPlayer } from "@/components/ui/VideoPlayer";
 import { DemoVideo } from "@/components/cv/DemoVideo";
-import { Card } from "@/components/ui/Card";
 import { ContactCta } from "@/components/site/ContactCta";
+import { HowWeWork } from "@/components/sections/HowWeWork";
+import { WhyFramson } from "@/components/sections/WhyFramson";
 import { ProjectShowcase } from "@/components/work/ProjectShowcase";
 import { BundlePromo } from "@/components/home/BundlePromo";
 
@@ -42,15 +42,11 @@ export default function HomePage() {
                   </li>
                 ))}
               </ul>
-              <div className="mt-9 flex flex-wrap items-center gap-5">
+              <div className="mt-9">
                 <ButtonLink href={cv.href} variant="light">
                   Build your CV
                   <Icon name="arrow" className="h-4 w-4" />
                 </ButtonLink>
-                <p className="text-sm text-white/75">
-                  <span className="text-2xl font-bold text-white">{formatGhs(cv.priceGhs)}</span> per CV ·
-                  Mobile Money or card
-                </p>
               </div>
             </Reveal>
             <Reveal from="right" delay={0.1}>
@@ -82,32 +78,11 @@ export default function HomePage() {
       {/* OUR WORK: first 3 projects from data/projects.ts (hidden if none have show: true) */}
       <ProjectShowcase variant="home" />
 
-      {/* HOW WE WORK */}
-      <Section labelledBy="process-title">
-        <SectionHeading
-          id="process-title"
-          eyebrow="How we work"
-          title="A simple process from idea to support"
-        />
-        <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {process.map((step, i) => (
-            <li key={step.title} className="relative">
-              <Reveal from={sideFor(i)} delay={i * 0.08} className="h-full">
-                <Card className="p-7 text-center">
-                  <span className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-card bg-brand-tint text-brand [transform:translateZ(30px)]">
-                    <Icon name={step.icon} className="h-6 w-6" />
-                    <span className="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-brand text-xs font-bold text-white">
-                      {i + 1}
-                    </span>
-                  </span>
-                  <h3 className="mt-5 text-lg font-bold text-navy">{step.title}</h3>
-                  <p className="mt-2 leading-relaxed text-muted">{step.text}</p>
-                </Card>
-              </Reveal>
-            </li>
-          ))}
-        </ol>
-      </Section>
+      {/* HOW WE WORK (config/process.ts) */}
+      <HowWeWork />
+
+      {/* WHY CHOOSE FRAMSON (config/why-us.ts) */}
+      <WhyFramson />
 
       {/* DATA BUNDLE STORE PROMO (config/bundle-promo.ts) */}
       <BundlePromo />

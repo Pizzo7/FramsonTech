@@ -31,7 +31,7 @@ export function DeviceShowcase() {
 
   return (
     <div
-      className="fade-up relative mx-auto w-full max-w-[40rem] [perspective:1400px]"
+      className="fade-up relative mx-auto w-full max-w-160 perspective-[1400px]"
       style={{ ["--d" as string]: "200ms" }}
       role="img"
       aria-label="A laptop showing code being written, then turning into a business website, next to a phone showing the Framson Technologies app."
@@ -55,8 +55,8 @@ export function DeviceShowcase() {
         {/* Phone: sits beside the laptop, overlapping only its lower-right corner */}
         <div className="absolute right-0 bottom-0 w-[21%]" style={{ transform: "translateZ(40px)" }}>
           <div className="animate-float [animation-delay:-2.5s] [animation-duration:5.5s]">
-            <div className="[container-type:inline-size] rounded-[18%/8.5%] bg-[#0b1020] p-[5%] shadow-lift">
-              <div className="relative flex aspect-[9/19] flex-col items-center justify-center rounded-[14%/6.5%] bg-white px-[8%] text-center text-[calc(100cqw/9)]">
+            <div className="@container rounded-[18%/8.5%] bg-[#0b1020] p-[5%] shadow-lift">
+              <div className="relative flex aspect-9/19 flex-col items-center justify-center rounded-[14%/6.5%] bg-white px-[8%] text-center text-[calc(100cqw/9)]">
                 <span className="absolute top-[3%] h-[3.5%] w-[30%] rounded-full bg-[#0b1020]" />
                 <Image src="/brand/logo/framson-mark.svg" alt="" width={48} height={46} unoptimized className="h-auto w-[34%]" />
                 <p className="mt-[0.9em] text-[1.25em] leading-[1.1] font-extrabold text-navy">

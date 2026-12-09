@@ -12,6 +12,7 @@
     "@anthropic-ai/sdk": "^1.18.0",
     "@napi-rs/canvas": "^1.2.1",
     "@react-pdf/renderer": "^4.9.2",
+    "lucide-react": "1.89.0",
     "mammoth": "^1.13.1",
     "motion": "^15.0.2",
     "next": "16.5.1",
