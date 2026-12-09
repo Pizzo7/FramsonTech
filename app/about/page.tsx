@@ -5,6 +5,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/motion/Reveal";
 import { Card } from "@/components/ui/Card";
 import { ContactCta } from "@/components/site/ContactCta";
+import { ProofStrip } from "@/components/sections/ProofStrip";
 import { HowWeWork } from "@/components/sections/HowWeWork";
 
 export const metadata: Metadata = {
@@ -48,9 +49,9 @@ export default function AboutPage() {
 
       <HowWeWork id="about-how" />
 
-      <div className="pt-10 md:pt-12 lg:pt-14">
-        <ContactCta />
-      </div>
+      {/* Recent work strip, then the final call to action */}
+      <ProofStrip />
+      <ContactCta />
     </>
   );
 }

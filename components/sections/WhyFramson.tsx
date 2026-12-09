@@ -1,4 +1,3 @@
-import { Check } from "lucide-react";
 import { whySection as cfg } from "@/config/why-us";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Reveal } from "@/components/motion/Reveal";
@@ -9,21 +8,24 @@ import { SECTION_ICONS } from "./icons";
  * "Why choose Framson": six proof cards (3 columns desktop, 2 tablet, 1 mobile).
  * The first card is the big navy one: two columns wide and two rows tall on desktop,
  * so six cards fill three neat rows (a 2-column card alone would leave one orphan).
- * Chips below show only items marked confirmed: true in config/why-us.ts.
+ * Only cards with enabled: true in config/why-us.ts are shown; with none, the section hides.
  */
 export function WhyFramson({ id = "why-framson" }: { id?: string }) {
-  const chips = cfg.chips.filter((c) => c.confirmed);
+  const cards = cfg.cards.filter((c) => c.enabled);
+  if (cards.length === 0) return null;
+  // Six cards: the lead card is 2 columns x 2 rows, giving three full rows on desktop.
+  const leadTall = cards.length === 6;
   return (
     <section aria-labelledby={id} className="bg-[#F4F8FF] py-10 md:py-12 lg:py-14">
       <div className="mx-auto w-full max-w-[1180px] px-5 md:px-8">
         <SectionHeader id={id} label={cfg.label} title={cfg.heading} text={cfg.text} />
 
         <ul className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-          {cfg.cards.map((card, i) => {
+          {cards.map((card, i) => {
             const Icon = SECTION_ICONS[card.icon];
             const lead = i === 0;
             return (
-              <li key={card.title} className={cn(lead && "lg:col-span-2 lg:row-span-2")}>
+              <li key={card.title} className={cn(lead && "lg:col-span-2", lead && leadTall && "lg:row-span-2")}>
                 <Reveal duration={0.5} delay={(i % 3) * 0.08} className="h-full">
                   <div
                     className={cn(
@@ -48,16 +50,6 @@ export function WhyFramson({ id = "why-framson" }: { id?: string }) {
           })}
         </ul>
 
-        {chips.length > 0 && (
-          <ul className="mt-8 flex flex-wrap justify-center gap-2" aria-label="At a glance">
-            {chips.map((c) => (
-              <li key={c.label} className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3.5 py-1.5 text-sm font-medium text-[#0B1B3F]">
-                <Check aria-hidden="true" className="h-4 w-4 text-[#1D4ED8]" strokeWidth={2.5} />
-                {c.label}
-              </li>
-            ))}
-          </ul>
-        )}
       </div>
     </section>
   );

@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/motion/Reveal";
 import { VideoPlayer } from "@/components/ui/VideoPlayer";
 import { ContactCta } from "@/components/site/ContactCta";
+import { ProofStrip } from "@/components/sections/ProofStrip";
 import { ServiceTabs } from "@/components/site/ServiceTabs";
 import { cn } from "@/lib/cn";
 
@@ -80,9 +81,9 @@ export default function ServicesPage() {
         );
       })}
 
-      <div className="pt-10 md:pt-12 lg:pt-14">
-        <ContactCta />
-      </div>
+      {/* Recent work strip, then the final call to action */}
+      <ProofStrip />
+      <ContactCta />
     </>
   );
 }

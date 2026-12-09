@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useMotionValueEvent, useReducedMotion, useScroll, useSpring, motion } from "motion/react";
 import { processSection as cfg } from "@/config/process";
+import { enabledOffers } from "@/config/offers";
+import { Check } from "lucide-react";
 import { business } from "@/content/business";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Reveal } from "@/components/motion/Reveal";
@@ -140,6 +142,22 @@ export function HowWeWork({ id = "how-we-work" }: { id?: string }) {
             );
           })}
         </ol>
+
+        {/* Offers switched on in config/offers.ts (hidden when none are on). */}
+        {enabledOffers.length > 0 && (
+          <ul aria-label="What you can expect" className="mt-10 flex flex-wrap justify-center gap-2">
+            {enabledOffers.map((o) => (
+              <li
+                key={o.id}
+                title={o.text}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F4F8FF] px-3.5 py-1.5 text-sm font-medium text-[#0B1B3F]"
+              >
+                <Check aria-hidden="true" className="h-4 w-4 text-[#1D4ED8]" strokeWidth={2.5} />
+                {o.title}
+              </li>
+            ))}
+          </ul>
+        )}
 
         <div className="mt-10 flex flex-col items-center gap-3 text-center">
           <Link
