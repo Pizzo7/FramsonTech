@@ -1,0 +1,126 @@
+import Link from "next/link";
+import { business, services, nav, visibleProducts } from "@/content/business";
+import { Logo } from "@/components/site/Logo";
+import { Icon } from "@/components/ui/Icon";
+import { Container } from "@/components/ui/Section";
+
+export function Footer() {
+  const { contact } = business;
+  return (
+    <footer className="bg-navy-deep text-white/75">
+      <Container className="grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+        <div>
+          <Logo light />
+          <p className="mt-5 max-w-xs text-sm leading-relaxed">{business.line}</p>
+          <p className="mt-3 text-sm font-semibold text-white">{business.tagline}</p>
+        </div>
+
+        <div>
+          <h2 className="text-sm font-semibold text-white">Services</h2>
+          <ul className="mt-4 space-y-3 text-sm">
+            {services.map((s) => (
+              <li key={s.slug}>
+                <Link href={`/services#${s.slug}`} className="transition hover:text-white">
+                  {s.shortTitle}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h2 className="text-sm font-semibold text-white">Company</h2>
+          <ul className="mt-4 space-y-3 text-sm">
+            {nav.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="transition hover:text-white">
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+            {visibleProducts.map((p) => (
+              <li key={p.id}>
+                <Link href={p.href} className="transition hover:text-white">
+                  {p.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h2 className="text-sm font-semibold text-white">Get in touch</h2>
+          <ul className="mt-4 space-y-3 text-sm">
+            <li>
+              <a
+                href={contact.whatsapp.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 transition hover:text-white"
+              >
+                <Icon name="whatsapp" className="h-4 w-4 text-white/60" />
+                WhatsApp {contact.whatsapp.display}
+              </a>
+            </li>
+            <li>
+              <a href={contact.phone.href} className="inline-flex items-center gap-2 transition hover:text-white">
+                <Icon name="phone" className="h-4 w-4 text-white/60" />
+                {contact.phone.display}
+              </a>
+            </li>
+            {contact.email && (
+              <li>
+                <a
+                  href={`mailto:${contact.email}`}
+                  className="inline-flex items-center gap-2 transition hover:text-white"
+                >
+                  <Icon name="mail" className="h-4 w-4 text-white/60" />
+                  {contact.email}
+                </a>
+              </li>
+            )}
+            <li className="inline-flex items-center gap-2">
+              <Icon name="pin" className="h-4 w-4 text-white/60" />
+              {business.location}
+            </li>
+          </ul>
+          {business.socials.length > 0 && (
+            <ul className="mt-5 flex flex-wrap gap-3 text-sm">
+              {business.socials.map((s) => (
+                <li key={s.href}>
+                  <a href={s.href} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+                    {s.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </Container>
+
+      <div className="border-t border-white/10">
+        {/* Extra bottom space so the fixed chat button never covers these links. */}
+        <Container className="flex flex-col gap-3 pt-6 pb-24 text-xs sm:flex-row sm:items-center sm:justify-between">
+          <p>© {business.name}. All rights reserved.</p>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2">
+            <li>
+              <Link href="/privacy" className="hover:text-white">
+                Privacy Policy
+              </Link>
+            </li>
+            <li>
+              <Link href="/terms" className="hover:text-white">
+                Terms
+              </Link>
+            </li>
+            <li>
+              <Link href="/refund-policy" className="hover:text-white">
+                Refund Policy
+              </Link>
+            </li>
+          </ul>
+        </Container>
+      </div>
+    </footer>
+  );
+}

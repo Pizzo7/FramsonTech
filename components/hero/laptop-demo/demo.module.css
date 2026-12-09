@@ -1,0 +1,274 @@
+/*
+ * Laptop screen styles. Everything inside the screen uses `em`, and
+ * 1em = 1/48 of the screen width, so the whole demo scales with the laptop
+ * while text stays real (sharp) text.
+ */
+
+.screenFrame {
+  container-type: inline-size;
+}
+
+.screen {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 0.35em;
+  background: #ffffff;
+  font-size: calc(100cqw / 48);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  line-height: 1.4;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  will-change: opacity, transform;
+}
+
+/* ---------- Code editor ---------- */
+
+.editor {
+  height: 100%;
+  background: #0b1431;
+  color: #e6edf7;
+}
+
+.editorBar {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  height: 2.4em;
+  padding: 0 1em;
+  background: #07102a;
+  border-bottom: 1px solid rgb(255 255 255 / 0.06);
+}
+
+.dot {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 999px;
+}
+
+.tab {
+  margin-left: 1em;
+  padding: 0.3em 0.9em;
+  border-radius: 0.35em;
+  background: #0b1431;
+  color: #9fb3dd;
+  font-size: 0.85em;
+}
+
+.code {
+  margin: 0;
+  padding: 1.2em 1.2em;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 1.12em;
+  line-height: 1.75;
+  white-space: pre;
+  overflow: hidden;
+}
+
+.line {
+  display: flex;
+  min-height: 1.75em;
+}
+
+.lineNo {
+  width: 2em;
+  flex-shrink: 0;
+  color: #4a5b86;
+  text-align: right;
+  margin-right: 1.2em;
+  user-select: none;
+}
+
+.kw { color: #c792ea; }
+.str { color: #a5e075; }
+.tag { color: #4aa8ff; }
+.attr { color: #ffcb6b; }
+.fn { color: #82aaff; }
+.punc { color: #8b9bc8; }
+.plain { color: #e6edf7; }
+.space { color: inherit; }
+
+.cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.15em;
+  margin-left: 0.05em;
+  vertical-align: -0.2em;
+  background: #4aa8ff;
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* ---------- Demo website ("Your Business") ---------- */
+
+.site {
+  background: #ffffff;
+  color: #0b1b3f;
+}
+
+/* Content is kept to the middle 80% so the phone never covers it. */
+.siteInner {
+  width: 80%;
+  margin: 0 auto;
+}
+
+.siteNav {
+  border-bottom: 1px solid #e2e8f0;
+}
+.siteNav .siteInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 3.6em;
+}
+
+.siteBrand {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-weight: 700;
+  font-size: 1.05em;
+}
+
+.siteLogo {
+  width: 1.3em;
+  height: 1.3em;
+  border-radius: 0.35em;
+  background: #1d4ed8;
+}
+
+.siteLinks {
+  display: flex;
+  gap: 1.4em;
+  font-size: 0.85em;
+  color: #475569;
+}
+
+.banner {
+  padding: 3.4em 0 3.8em;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.bannerKicker {
+  margin: 0;
+  font-size: 0.8em;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #475569;
+}
+
+.bannerTitle {
+  margin: 0.4em 0 0;
+  max-width: 13em;
+  font-size: 2.6em;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.bannerText {
+  margin: 0.9em 0 1.4em;
+  max-width: 26em;
+  font-size: 1em;
+  color: #475569;
+}
+
+.siteButton {
+  display: inline-block;
+  padding: 0.7em 1.5em;
+  border-radius: 0.6em;
+  background: #1d4ed8;
+  color: #ffffff;
+  font-size: 0.9em;
+  font-weight: 600;
+}
+
+.services {
+  padding: 3em 0;
+  background: #ffffff;
+}
+
+.sectionTitle {
+  margin: 0 0 1.1em;
+  font-size: 1.6em;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1em;
+}
+
+.card {
+  padding: 1.2em;
+  border-radius: 0.8em;
+  background: #ffffff;
+  box-shadow: 0 0.1em 0.3em rgb(15 23 42 / 0.05);
+  border: 1px solid #e2e8f0;
+}
+
+.cardIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2em;
+  height: 2.2em;
+  border-radius: 0.6em;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+.cardIcon svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+.cardTitle {
+  margin: 0.8em 0 0.3em;
+  font-weight: 700;
+  font-size: 1.05em;
+}
+
+.cardText {
+  margin: 0;
+  font-size: 0.82em;
+  color: #475569;
+}
+
+.contact {
+  padding: 3em 0 3.4em;
+  background: #f8fafc;
+}
+
+.field {
+  margin-bottom: 0.8em;
+  padding: 0.85em 1em;
+  border-radius: 0.6em;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #64748b;
+  font-size: 0.9em;
+}
+
+.siteFooter {
+  padding: 1.4em 0;
+  text-align: center;
+  font-size: 0.8em;
+  color: #64748b;
+  background: #0b1b3f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor {
+    display: none;
+  }
+}

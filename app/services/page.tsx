@@ -1,0 +1,88 @@
+import type { Metadata } from "next";
+import { services } from "@/content/business";
+import { Container, Eyebrow } from "@/components/ui/Section";
+import { ButtonLink } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
+import { Reveal } from "@/components/motion/Reveal";
+import { VideoPlayer } from "@/components/ui/VideoPlayer";
+import { ContactCta } from "@/components/site/ContactCta";
+import { ServiceTabs } from "@/components/site/ServiceTabs";
+import { cn } from "@/lib/cn";
+
+export const metadata: Metadata = {
+  title: "Services",
+  description:
+    "Websites and web apps, custom software and SaaS, mobile apps, networking and IT infrastructure, and IT support in Accra, Ghana.",
+  alternates: { canonical: "/services" },
+};
+
+export default function ServicesPage() {
+  return (
+    <>
+      {/* Intro: 64px below the 72px header, 40px bottom */}
+      <section className="bg-white pt-[calc(4.5rem+64px)] pb-10">
+        <Container>
+          <Eyebrow>Services</Eyebrow>
+          <h1 className="mt-3 max-w-[640px] text-[32px] leading-[1.15] font-bold tracking-tight text-balance text-navy md:text-[44px]">
+            Everything your business needs to work smarter
+          </h1>
+          <p className="mt-4 max-w-[640px] text-lg leading-relaxed text-pretty text-muted">
+            From your first website to the systems and network that run your business every day.
+          </p>
+        </Container>
+      </section>
+
+      <ServiceTabs tabs={services.map((s) => ({ id: s.slug, label: s.tabLabel }))} />
+
+      {services.map((s, i) => {
+        const videoRight = i % 2 === 0;
+        return (
+          <section
+            key={s.slug}
+            id={s.slug}
+            aria-labelledby={`${s.slug}-title`}
+            className={cn("scroll-mt-[8.5rem] py-12 lg:py-[72px]", i % 2 === 1 ? "bg-surface" : "bg-white")}
+          >
+            <Container>
+              {/* Mobile: video first, then text. Desktop: two equal columns, video side alternates. */}
+              <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
+                <Reveal className={cn(videoRight && "lg:order-2")}>
+                  <VideoPlayer
+                    src={s.video}
+                    poster={s.poster}
+                    title={s.title}
+                    playButton="corner"
+                    rounded="rounded-[12px]"
+                    sizes="(min-width: 1180px) 558px, (min-width: 1024px) 50vw, 100vw"
+                  />
+                </Reveal>
+                <Reveal delay={0.05} className={cn(videoRight && "lg:order-1")}>
+                  <h2 id={`${s.slug}-title`} className="text-[30px] leading-tight font-bold tracking-tight text-balance text-navy">
+                    {s.title}
+                  </h2>
+                  <p className="mt-4 max-w-[52ch] text-lg leading-relaxed text-muted">{s.summary}</p>
+                  <ul className="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+                    {s.items.map((item) => (
+                      <li key={item} className="flex items-start gap-2.5 leading-6 text-navy">
+                        <Icon name="check" className="mt-0.5 h-5 w-5 shrink-0 text-navy" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <ButtonLink href={`/contact?service=${s.slug}`} className="mt-8">
+                    Discuss your project
+                    <Icon name="arrow" className="h-4 w-4" />
+                  </ButtonLink>
+                </Reveal>
+              </div>
+            </Container>
+          </section>
+        );
+      })}
+
+      <div className="pt-24 md:pt-32">
+        <ContactCta />
+      </div>
+    </>
+  );
+}

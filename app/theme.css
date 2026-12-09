@@ -1,0 +1,47 @@
+/*
+ * FRAMSON THEME — the one place for colours, corner radius and shadows.
+ * Brand-kit colours (see public/framson-website-kit/brand.css).
+ * Solid colours only: no gradients and no blue glows.
+ *
+ * Use as Tailwind classes, e.g. bg-navy, text-brand, border-line,
+ * rounded-btn, rounded-card, shadow-soft, hover:shadow-lift.
+ */
+@theme {
+  /* Colours */
+  --color-navy: #02163f;        /* headings, dark sections */
+  --color-navy-deep: #07123a;   /* footer, deepest dark areas */
+  --color-navy-hover: #0c2a6b;  /* navy button hover */
+  --color-brand: #0a66f0;       /* primary buttons, links, active states */
+  --color-royal: #0a66f0;       /* (same blue; kept so older class names still work) */
+  --color-brand-hover: #0852c4; /* blue button hover */
+  --color-brand-tint: #eff5ff;  /* active nav link and soft blue backgrounds (blue text on it: 4.6:1) */
+  --color-brand-light: #4aa8ff; /* light blue accents ON NAVY ONLY (ticks, icons) */
+  --color-muted: #3d4a6b;       /* body text */
+  --color-placeholder: #5b6787; /* input placeholder text */
+  --color-surface: #f4f8ff;     /* alternate section background */
+  --color-line: #dfe8f7;        /* borders */
+  --color-chat: #1d4ed8;        /* floating chat button */
+  --color-chat-hover: #1e40af;  /* floating chat button hover */
+
+  /* Corner radius */
+  --radius-btn: 10px;           /* buttons and inputs */
+  --radius-card: 16px;          /* cards, panels, media */
+
+  /* Shadows: soft at rest, a little deeper when a card lifts (navy-tinted, not glowing) */
+  --shadow-soft: 0 1px 2px rgb(2 22 63 / 0.05), 0 8px 24px -12px rgb(2 22 63 / 0.14);
+  --shadow-lift: 0 2px 6px rgb(2 22 63 / 0.06), 0 24px 44px -18px rgb(2 22 63 / 0.28);
+
+  /* Gentle floating (hero laptop and phone) */
+  --animate-float: float 7s ease-in-out infinite;
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+}

@@ -1,0 +1,11 @@
+:root {
+  --navy: #02163f;
+  --navy-deep: #07123a;
+  --blue: #0a66f0;
+  --blue-bright: #007bff;
+  --blue-light: #4aa8ff;
+  --background: #f4f8ff;
+  --white: #ffffff;
+  --text-muted: #3d4a6b;
+  --font: "Inter", system-ui, sans-serif;
+}

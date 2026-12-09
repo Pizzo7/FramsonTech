@@ -1,69 +1,117 @@
-import Image from "next/image";
+import { process, showreel, cvDemo, getProduct, formatGhs } from "@/content/business";
+import { Hero } from "@/components/hero/Hero";
+import { OurServices } from "@/components/home/OurServices";
+import { ButtonLink } from "@/components/ui/Button";
+import { Container, Eyebrow, Section, SectionHeading } from "@/components/ui/Section";
+import { Icon } from "@/components/ui/Icon";
+import { Reveal } from "@/components/motion/Reveal";
+import { VideoPlayer } from "@/components/ui/VideoPlayer";
+import { Card } from "@/components/ui/Card";
+import { ContactCta } from "@/components/site/ContactCta";
 
-export default function Home() {
+export default function HomePage() {
+  const cv = getProduct("cv");
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <>
+      <Hero />
+
+      <OurServices />
+
+      {/* CV BUILDER PROMO */}
+      {cv?.priceGhs != null && (
+        <section aria-labelledby="cv-title" className="relative overflow-hidden bg-navy-deep py-20 text-white md:py-28">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          </div>
+          <Container className="relative grid items-center gap-14 lg:grid-cols-2">
+            <Reveal>
+              <Eyebrow className="bg-white/10 text-brand-light">CV Builder</Eyebrow>
+              <h2 id="cv-title" className="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+                Create a clean, professional CV right from your phone
+              </h2>
+              <p className="mt-4 text-lg leading-relaxed text-white/75">
+                Fill in simple steps, watch your CV take shape, and download a clean PDF when you are happy
+                with it.
+              </p>
+              <ul className="mt-7 space-y-3">
+                {cv.features.map((f) => (
+                  <li key={f} className="flex gap-3">
+                    <Icon name="check" className="mt-0.5 h-5 w-5 shrink-0 text-brand-light" />
+                    <span className="text-white/90">{f}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-9 flex flex-wrap items-center gap-5">
+                <ButtonLink href={cv.href} variant="light">
+                  Build your CV
+                  <Icon name="arrow" className="h-4 w-4" />
+                </ButtonLink>
+                <p className="text-sm text-white/75">
+                  <span className="text-2xl font-bold text-white">{formatGhs(cv.priceGhs)}</span> per CV ·
+                  Mobile Money or card
+                </p>
+              </div>
+            </Reveal>
+            <Reveal delay={0.1}>
+              <VideoPlayer
+                src={cvDemo.video}
+                poster={cvDemo.poster}
+                title={cvDemo.title}
+                sizes="(min-width: 1024px) 560px, 100vw"
+                className="border-white/10 shadow-lift"
+              />
+            </Reveal>
+          </Container>
+        </section>
+      )}
+
+      {/* SHOWREEL */}
+      <Section labelledBy="showreel-title" className="bg-surface">
+        <SectionHeading
+          id="showreel-title"
+          eyebrow="Showreel"
+          title={showreel.title}
+          text="A short look at the kind of digital products we design and build."
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+        <Reveal className="mx-auto mt-12 max-w-4xl">
+          <VideoPlayer
+            src={showreel.video}
+            poster={showreel.poster}
+            title="Framson Technologies showreel"
+            sizes="(min-width: 1024px) 896px, 100vw"
+            className="shadow-soft"
+          />
+        </Reveal>
+      </Section>
+
+      {/* HOW WE WORK */}
+      <Section labelledBy="process-title">
+        <SectionHeading
+          id="process-title"
+          eyebrow="How we work"
+          title="A simple process from idea to support"
+        />
+        <ol className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {process.map((step, i) => (
+            <li key={step.title} className="relative">
+              <Reveal delay={i * 0.08} className="h-full">
+                <Card className="p-7 text-center">
+                  <span className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-card bg-brand-tint text-brand [transform:translateZ(30px)]">
+                    <Icon name={step.icon} className="h-6 w-6" />
+                    <span className="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-brand text-xs font-bold text-white">
+                      {i + 1}
+                    </span>
+                  </span>
+                  <h3 className="mt-5 text-lg font-bold text-navy">{step.title}</h3>
+                  <p className="mt-2 leading-relaxed text-muted">{step.text}</p>
+                </Card>
+              </Reveal>
+            </li>
+          ))}
+        </ol>
+      </Section>
+
+      <ContactCta />
+    </>
   );
 }
