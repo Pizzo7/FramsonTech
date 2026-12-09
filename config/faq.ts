@@ -27,7 +27,7 @@ export const faqItems: FaqItem[] = [
     enabled: true,
     question: "What services does Framson offer?",
     answer:
-      "We build websites and web apps, custom software, and mobile apps. We also set up office networks and Wi-Fi and provide IT support.",
+      "We build websites and online stores, web apps and custom software, and mobile apps. We also set up networking and Wi-Fi and provide IT support.",
   },
   {
     id: "start",

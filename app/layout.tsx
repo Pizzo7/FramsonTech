@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { business, home } from "@/content/business";
+import { serviceNamesSentence } from "@/config/services";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { MotionProvider } from "@/components/motion/MotionProvider";
@@ -14,7 +15,7 @@ const inter = Inter({
   display: "swap",
 });
 
-const description = `${business.line} Websites, custom software, mobile apps, networking and IT support in ${business.location}.`;
+const description = `${business.line} ${serviceNamesSentence} in ${business.location}.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(business.siteUrl),

@@ -9,6 +9,7 @@
  */
 
 import { business } from "@/content/business";
+import { services as serviceList } from "@/config/services";
 
 // Contact details come from content/business.ts (the single source).
 export const assistantContact = {
@@ -88,8 +89,7 @@ export const assistant = {
         "network", "networking", "wifi", "wi-fi", "lan", "router", "infrastructure",
         "it support", "support", "repair", "computer",
       ],
-      text:
-        "We offer:\n• Websites and web apps\n• Custom software and SaaS\n• Mobile apps\n• Networking and IT infrastructure\n• IT support",
+      text: `We offer:\n${serviceList.map((s) => `• ${s.name}`).join("\n")}`,
       actions: [{ type: "link", label: "See our services", href: "/services" }],
     },
     {

@@ -1,3 +1,5 @@
+import { services as serviceList } from "@/config/services";
+
 /**
  * Contact details and Contact page text — the ONE place to change them.
  * The rest of the site reads these through content/business.ts.
@@ -38,14 +40,14 @@ export const contactPage = {
   form: {
     title: "Send us a message",
     text: "Fill this in and we will open WhatsApp with your message ready. We reply on WhatsApp or by email.",
-    /** Service chips. `slug` matches /contact?service=... links from the Services page. */
+    /**
+     * Dropdown options. `slugs` matches /contact?service=... links; the old ids
+     * are kept so older links still pick the right option.
+     * Names come from config/services.ts.
+     */
     services: [
-      { label: "Website", slugs: ["web"] },
-      { label: "App", slugs: ["mobile"] },
-      { label: "Custom software", slugs: ["software"] },
-      { label: "Networking", slugs: ["networking"] },
-      { label: "IT support", slugs: ["support"] },
-      { label: "CV Builder", slugs: ["cv"] },
+      ...serviceList.map((s) => ({ label: s.name, slugs: [s.id, ...s.aliases] })),
+      { label: "CV Builder", slugs: ["cv", "cv-builder"] },
       { label: "Other", slugs: ["other"] },
     ],
     submit: "Send on WhatsApp",

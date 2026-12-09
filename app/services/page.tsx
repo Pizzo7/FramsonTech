@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { services } from "@/content/business";
+import { business, services } from "@/content/business";
+import { serviceNamesSentence } from "@/config/services";
+import { OldAnchorRedirect } from "@/components/site/OldAnchorRedirect";
 import { Container } from "@/components/ui/Section";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -12,8 +14,7 @@ import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = {
   title: "Services",
-  description:
-    "Websites and web apps, custom software and SaaS, mobile apps, networking and IT infrastructure, and IT support in Accra, Ghana.",
+  description: `${serviceNamesSentence} in ${business.location}.`,
   alternates: { canonical: "/services" },
 };
 
@@ -32,6 +33,7 @@ export default function ServicesPage() {
         </Container>
       </section>
 
+      <OldAnchorRedirect />
       <ServiceTabs tabs={services.map((s) => ({ id: s.slug, label: s.tabLabel }))} />
 
       {services.map((s, i) => {

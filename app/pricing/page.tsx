@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { visibleProducts, formatGhs, business } from "@/content/business";
 import { PageHero, Section } from "@/components/ui/Section";
+import { services as serviceList } from "@/config/services";
 import { ButtonLink, ExternalButton } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Card } from "@/components/ui/Card";
@@ -51,12 +52,12 @@ export default function PricingPage() {
           <li>
             <Reveal from="right" delay={0.12} className="h-full">
               <div className="flex h-full flex-col rounded-card bg-navy p-8 text-white">
-                <h2 className="text-xl font-bold">Websites, software & IT</h2>
+                <h2 className="text-xl font-bold">Websites, apps and IT</h2>
                 <p className="mt-2 text-white/75">
                   Every project is different, so we price these after we understand what you need.
                 </p>
                 <ul className="mt-6 flex-1 space-y-3">
-                  {["Websites & web apps", "Custom software & SaaS", "Mobile apps", "Networking & IT support"].map((f) => (
+                  {serviceList.map((s) => s.name).map((f) => (
                     <li key={f} className="flex gap-3">
                       <Icon name="check" className="mt-0.5 h-5 w-5 shrink-0 text-brand-light" />
                       <span>{f}</span>

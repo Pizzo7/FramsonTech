@@ -1,4 +1,5 @@
 import { contactInfo } from "@/config/contact";
+import { services as serviceList, type ServiceId } from "@/config/services";
 /**
  * ONE PLACE FOR ALL BUSINESS TEXT, CONTACTS AND PRICES.
  *
@@ -10,7 +11,7 @@ import { contactInfo } from "@/config/contact";
  * - The server reads prices from this file. The browser never decides a price.
  */
 
-export type ServiceSlug = "web" | "software" | "mobile" | "networking" | "support";
+export type ServiceSlug = ServiceId;
 export type IconName =
   | "web"
   | "software"
@@ -54,161 +55,28 @@ export const home = {
   secondaryCta: { label: "Build your CV", href: "/cv-builder" },
 };
 
-export type Service = {
-  slug: ServiceSlug;
-  icon: IconName;
-  title: string;
-  shortTitle: string;
-  /** Very short name for the Services page tabs. */
-  tabLabel: string;
-  summary: string;
-  items: string[];
-  video: string;
-  poster: string | null;
-};
+/** The five services, from config/services.ts (the one place names are written). */
+export const services = serviceList.map((s) => ({
+  slug: s.id,
+  tabLabel: s.tabLabel,
+  icon: s.icon,
+  title: s.name,
+  shortTitle: s.name,
+  summary: s.summary,
+  items: s.items,
+  video: s.video,
+  poster: s.poster,
+}));
 
-export const services: Service[] = [
-  {
-    slug: "web",
-    tabLabel: "Web",
-    icon: "web",
-    title: "Website & Web Application Development",
-    shortTitle: "Website & Web Apps",
-    summary:
-      "We design and develop professional, responsive websites and web applications that strengthen your online presence.",
-    items: [
-      "Business & corporate websites",
-      "E-commerce platforms",
-      "Landing pages & portfolios",
-      "Custom web applications",
-    ],
-    video: "/brand/videos/2-web-software.mp4",
-    poster: "/brand/thumbnails/2-web-software-thumb.jpg",
-  },
-  {
-    slug: "software",
-    tabLabel: "Software",
-    icon: "software",
-    title: "Custom Software & SaaS Development",
-    shortTitle: "Custom Software & SaaS",
-    summary:
-      "We build tailored software solutions and scalable SaaS platforms to automate processes and boost productivity.",
-    items: [
-      "Business management systems",
-      "Inventory & logistics solutions",
-      "CRM and customer management",
-      "Custom dashboards",
-    ],
-    video: "/brand/videos/framson-website.mp4",
-    poster: "/brand/thumbnails/framson-website-thumb.jpg", // frame taken from the video
-  },
-  {
-    slug: "mobile",
-    tabLabel: "Mobile",
-    icon: "mobile",
-    title: "Mobile Application Development",
-    shortTitle: "Mobile Apps",
-    summary:
-      "We develop intuitive mobile applications that connect businesses with their customers on Android and iOS.",
-    items: [
-      "Android & iOS apps",
-      "Business & productivity apps",
-      "Customer-facing applications",
-      "Integrated mobile platforms",
-    ],
-    video: "/brand/videos/3-mobile-apps.mp4",
-    poster: "/brand/thumbnails/3-mobile-apps-thumb.jpg",
-  },
-  {
-    slug: "networking",
-    tabLabel: "Networking",
-    icon: "network",
-    title: "Networking & IT Infrastructure",
-    shortTitle: "Networking & IT Infrastructure",
-    summary: "We help businesses set up reliable and secure network infrastructure.",
-    items: [
-      "LAN & Wi-Fi network setup",
-      "Router & switch configuration",
-      "Network troubleshooting",
-      "Network maintenance",
-    ],
-    video: "/brand/videos/4-networking.mp4",
-    poster: "/brand/thumbnails/4-networking-thumb.jpg",
-  },
-  {
-    slug: "support",
-    tabLabel: "IT Support",
-    icon: "support",
-    title: "IT Support & Technology Services",
-    shortTitle: "IT Support & Technology Services",
-    summary: "We provide dependable technical support to keep your systems running well.",
-    items: [
-      "Computer setup & troubleshooting",
-      "Hardware & software support",
-      "Software installation & configuration",
-      "IT maintenance and assistance",
-    ],
-    video: "/brand/videos/5-it-support.mp4",
-    poster: "/brand/thumbnails/5-it-support-thumb.jpg",
-  },
-];
-
-/* ------------------------------------------------------------------ */
-/* Home page "Our Services" cards                                      */
-/* Video and poster come from `services` above (same slug).           */
-/* ------------------------------------------------------------------ */
-
-/** Home page "Our Services" cards. Each shows an image (the Services page keeps the videos). */
-export const serviceCards: {
-  slug: ServiceSlug;
-  title: string;
-  summary: string;
-  points: [string, string, string];
-  image: { src: string; alt: string };
-  /** Optional looping video shown instead of the image (plays when scrolled into view). */
-  video?: { src: string; poster: string; label: string };
-}[] = [
-  {
-    slug: "web",
-    title: "Websites & Web Apps",
-    summary: "Fast, modern websites that help customers find and trust your business.",
-    points: ["Business websites", "Online stores", "Web applications"],
-    image: { src: "/images/coding.png", alt: "A developer writing code on a laptop and two monitors" },
-  },
-  {
-    slug: "software",
-    title: "Custom Software & SaaS",
-    summary: "Systems built around the way your business works.",
-    points: ["Inventory and sales", "Customer management", "Dashboards"],
-    image: { src: "/images/software-development.png", alt: "A laptop showing the words Software Development, surrounded by technology icons" },
-  },
-  {
-    slug: "mobile",
-    title: "Mobile Apps",
-    summary: "Android and iOS apps your customers and staff can use anywhere.",
-    points: ["Customer apps", "Business apps", "Connected platforms"],
-    image: { src: "/brand/thumbnails/3-mobile-apps-thumb.jpg", alt: "Three phone screens showing shop, delivery and booking apps" },
-  },
-  {
-    slug: "networking",
-    title: "Networking & IT Infrastructure",
-    summary: "Reliable office networks, set up and maintained.",
-    points: ["LAN and Wi-Fi", "Routers and switches", "Troubleshooting"],
-    image: { src: "/images/networking.png", alt: "Blue network cables plugged into a server rack" },
-    video: {
-      src: "/framson-website-kit/videos/4-networking.mp4",
-      poster: "/brand/thumbnails/4-networking-thumb.jpg",
-      label: "Networking & IT Infrastructure video",
-    },
-  },
-  {
-    slug: "support",
-    title: "IT Support & Technology Services",
-    summary: "Help when computers and software stop working.",
-    points: ["Setup and repairs", "Software installation", "Maintenance"],
-    image: { src: "/images/it-support.png", alt: "A smiling IT support agent wearing a headset at a computer" },
-  },
-];
+/** Home page "Our Services" cards, also from config/services.ts. */
+export const serviceCards = serviceList.map((s) => ({
+  slug: s.id,
+  title: s.name,
+  summary: s.card.summary,
+  points: s.card.points,
+  image: s.card.image,
+  video: s.card.video,
+}));
 
 /** Demo of the CV Builder flow (home promo + CV Builder page). */
 export const cvDemo = {
