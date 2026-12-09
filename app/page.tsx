@@ -9,6 +9,7 @@ import { DemoVideo } from "@/components/cv/DemoVideo";
 import { ContactCta } from "@/components/site/ContactCta";
 import { HowWeWork } from "@/components/sections/HowWeWork";
 import { WhyFramson } from "@/components/sections/WhyFramson";
+import { Faq } from "@/components/sections/Faq";
 import { ProjectShowcase } from "@/components/work/ProjectShowcase";
 import { BundlePromo } from "@/components/home/BundlePromo";
 
@@ -65,6 +66,9 @@ export default function HomePage() {
 
       {/* WHY CHOOSE FRAMSON (config/why-us.ts) */}
       <WhyFramson />
+
+      {/* FAQ (config/faq.ts) — white, after the soft-blue Why section */}
+      <Faq page="home" />
 
       {/* DATA BUNDLE STORE PROMO (config/bundle-promo.ts) */}
       <BundlePromo />

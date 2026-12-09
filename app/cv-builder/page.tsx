@@ -4,6 +4,7 @@ import { Container } from "@/components/ui/Section";
 import { Icon } from "@/components/ui/Icon";
 import { HowItWorksCard } from "@/components/cv/HowItWorksCard";
 import { CvBuilder } from "@/components/cv/builder/CvBuilder";
+import { Faq } from "@/components/sections/Faq";
 
 export const metadata: Metadata = {
   title: "CV Builder",
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
 export default function CvBuilderPage() {
   const cv = getProduct("cv")!;
   return (
+    <>
     <div className="bg-surface pb-10 md:pb-12 lg:pb-14">
       {/* Top section: shared page-top spacing. No min-height. */}
       <div className="page-top">
@@ -40,5 +42,9 @@ export default function CvBuilderPage() {
         </p>
       </Container>
     </div>
+
+    {/* CV questions only (page: "cv" or "both" in config/faq.ts) */}
+    <Faq page="cv" />
+    </>
   );
 }
