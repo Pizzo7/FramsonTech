@@ -37,7 +37,7 @@ export function ServiceTabs({ tabs }: { tabs: { id: string; label: string }[] })
   }, [active]);
 
   return (
-    <nav aria-label="Services on this page" className="sticky top-[4.5rem] z-30 border-b border-line bg-white">
+    <nav aria-label="Services on this page" className="sticky top-[var(--header-h)] z-30 border-b border-line bg-white">
       <div className="mx-auto w-full max-w-[1180px] px-5 md:px-8">
         <ul
           ref={listRef}

@@ -210,6 +210,17 @@ export const cvDemo = {
   poster: "/brand/thumbnails/cv-builder-demo-thumb.jpg",
 };
 
+/** Short looping demo at the top of the CV Builder page. */
+export const cvHowItWorks = {
+  heading: "See how it works",
+  text: "Upload your CV, let AI improve the wording, preview it, and download as PDF. GHS 20.",
+  button: "Start now",
+  video: "/video/hero-loop-cv.mp4",
+  poster: "/video/promo-poster.jpg",
+  description:
+    "Demo of the CV builder: upload, AI improves wording, preview, pay with Mobile Money or card, download PDF.",
+};
+
 export const showreel = {
   title: "See what we do",
   video: "/brand/videos/1-hero-loop.mp4",

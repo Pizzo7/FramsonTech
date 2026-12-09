@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { business, getProduct, formatGhs } from "@/content/business";
-import { Container, Eyebrow } from "@/components/ui/Section";
+import { Container } from "@/components/ui/Section";
 import { ExternalButton } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
+import { HowItWorksCard } from "@/components/cv/HowItWorksCard";
 
 export const metadata: Metadata = {
   title: "CV Builder",
@@ -27,10 +28,16 @@ const STEPS = [
 export default function CvBuilderPage() {
   const cv = getProduct("cv")!;
   return (
-    <div className="bg-surface pt-28 pb-20 md:pt-36">
+    <div className="bg-surface pb-20">
+      {/* Top section: header height + 40px / 48px / 56px. No min-height. */}
+      <div className="pt-[calc(var(--header-h)+2.5rem)] pb-8 md:pt-[calc(var(--header-h)+3rem)] lg:pt-[calc(var(--header-h)+3.5rem)] lg:pb-12">
+        <Container className="max-w-5xl">
+          <HowItWorksCard startHref="#upload" />
+        </Container>
+      </div>
+
       <Container className="max-w-3xl">
-        <Eyebrow>CV Builder</Eyebrow>
-        <h1 className="mt-4 text-4xl font-bold tracking-tight text-balance text-navy sm:text-5xl">
+        <h1 className="text-4xl font-bold tracking-tight text-balance text-navy sm:text-5xl">
           Build a clean, professional CV
         </h1>
         <p className="mt-5 text-lg leading-relaxed text-muted">{cv.summary}</p>
@@ -67,7 +74,7 @@ export default function CvBuilderPage() {
           ))}
         </ol>
 
-        <div className="mt-12 rounded-card border border-dashed border-line bg-white p-6 text-center sm:p-8">
+        <div id="upload" className="mt-12 rounded-card border border-dashed border-line bg-white p-6 text-center sm:p-8">
           <p className="font-semibold text-navy">The CV builder is almost ready.</p>
           <p className="mt-2 text-muted">Need a CV now? Send us a message and we will help.</p>
           <ExternalButton

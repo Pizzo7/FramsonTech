@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @import "./theme.css";
 
+/* Height of the fixed site header. Pages use it for their top spacing. */
+:root {
+  --header-h: 64px;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;

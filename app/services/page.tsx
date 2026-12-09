@@ -19,8 +19,8 @@ export const metadata: Metadata = {
 export default function ServicesPage() {
   return (
     <>
-      {/* Intro: 64px below the 72px header, 40px bottom */}
-      <section className="bg-white pt-[calc(4.5rem+64px)] pb-10">
+      {/* Intro: 64px below the fixed header, 40px bottom */}
+      <section className="bg-white pt-[calc(var(--header-h)+64px)] pb-10">
         <Container>
           <Eyebrow>Services</Eyebrow>
           <h1 className="mt-3 max-w-[640px] text-[32px] leading-[1.15] font-bold tracking-tight text-balance text-navy md:text-[44px]">

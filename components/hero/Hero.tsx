@@ -4,9 +4,9 @@ import { HeroCta } from "./HeroCta";
 
 /** Home page hero. Text and button fade up on load (CSS, so it works before JS loads). */
 export function Hero() {
-  // Top padding = 72px fixed header + 40px (mobile) / 56px (md) / 64px (lg). No min-height.
+  // Top padding = fixed header (--header-h) + 40px (mobile) / 56px (md) / 64px (lg). No min-height.
   return (
-    <section className="relative overflow-hidden border-b border-line bg-surface pt-[calc(72px+2.5rem)] pb-10 md:pt-[calc(72px+3.5rem)] lg:pt-[calc(72px+4rem)] lg:pb-16">
+    <section className="relative overflow-hidden border-b border-line bg-surface pt-[calc(var(--header-h)+2.5rem)] pb-10 md:pt-[calc(var(--header-h)+3.5rem)] lg:pt-[calc(var(--header-h)+4rem)] lg:pb-16">
 
       <Container className="relative grid items-center gap-14 lg:grid-cols-[1fr_1.1fr] lg:gap-10">
         <div>
