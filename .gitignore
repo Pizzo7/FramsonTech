@@ -39,3 +39,42 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# ---- Framson: keep secrets and private files out of the public repo ----
+# Secret keys (Paystack, Supabase, Anthropic, email). Only the blank example is shared.
+.env*
+!.env.example
+*.key
+*.p12
+*.pfx
+*.crt
+secrets/
+credentials*.json
+service-account*.json
+
+# Supabase local files
+supabase/.temp/
+supabase/.branches/
+supabase/.env
+
+# Uploaded CVs, generated PDFs and backups (personal data, never commit)
+uploads/
+tmp/
+*.sql.gz
+*.dump
+
+# Test output and local test scripts
+/test-results/
+/playwright-report/
+/playwright/.cache/
+/.*.mjs
+
+# Editor, OS and AI assistant local settings
+.claude/
+.vscode/
+.idea/
+Thumbs.db
+*.log
+
+# Private project brief (kept on this computer only)
+framson-claude-code-prompt.md
