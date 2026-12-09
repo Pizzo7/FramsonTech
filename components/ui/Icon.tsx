@@ -19,6 +19,7 @@ export type IconKey =
   | "clock"
   | "play"
   | "pause"
+  | "external"
   | "menu"
   | "close"
   | "file"
@@ -102,6 +103,7 @@ const paths: Record<IconKey, React.ReactNode> = {
   ),
   play: <path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none" />,
   pause: <path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor" stroke="none" />,
+  external: <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
   file: (

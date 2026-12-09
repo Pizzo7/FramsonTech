@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default function CvBuilderPage() {
   const cv = getProduct("cv")!;
   return (
-    <div className="bg-surface pb-20">
+    <div className="bg-surface pb-10 md:pb-12 lg:pb-14">
       {/* Top section: shared page-top spacing. No min-height. */}
       <div className="page-top">
         <Container className="max-w-5xl">

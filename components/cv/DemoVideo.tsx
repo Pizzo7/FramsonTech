@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { cn } from "@/lib/cn";
 import { useMediaQuery, useSaveData } from "@/lib/use-browser";
 
 /**
@@ -10,8 +11,21 @@ import { useMediaQuery, useSaveData } from "@/lib/use-browser";
  * - Plays while on screen, pauses when it leaves.
  * - No autoplay with reduced motion or data saver: poster + play button instead.
  * - Corner button (keyboard) and tapping the video both toggle play/pause.
+ * `onDark` swaps the light border for a subtle one on navy backgrounds.
  */
-export function DemoVideo({ src, poster, label, description }: { src: string; poster: string; label: string; description: string }) {
+export function DemoVideo({
+  src,
+  poster,
+  label,
+  description,
+  onDark = false,
+}: {
+  src: string;
+  poster: string;
+  label: string;
+  description: string;
+  onDark?: boolean;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const descId = useId();
@@ -71,7 +85,10 @@ export function DemoVideo({ src, poster, label, description }: { src: string; po
   return (
     <div
       ref={box}
-      className="relative aspect-video w-full overflow-hidden rounded-[16px] border border-[#E2E8F0] bg-[#0B1B3F]"
+      className={cn(
+        "relative aspect-video w-full overflow-hidden rounded-[16px] border bg-[#0B1B3F]",
+        onDark ? "border-white/15" : "border-[#E2E8F0]",
+      )}
     >
       <video
         ref={video}

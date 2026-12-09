@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { emptyCv, setAtPath, type Cv, type Suggestion } from "@/lib/cv/schema";
+import { cvFileName, emptyCv, setAtPath, type Cv, type Suggestion } from "@/lib/cv/schema";
 import { StepBar } from "./StepBar";
 import { UploadStep } from "./UploadStep";
 import { GuidedForm } from "./GuidedForm";
 import { RefineStep } from "./RefineStep";
 import { PreviewStep } from "./PreviewStep";
+import { DownloadStep } from "./DownloadStep";
 import { clearDraft, emptyDraft, loadDraft, postJson, saveDraft, type Decision, type Draft, type Step } from "./state";
 
 type RefineResponse = { mode: "ai" | "basic"; cv: Cv; suggestions: Suggestion[]; flags: string[] };
@@ -34,6 +35,11 @@ function Builder({ priceLabel }: { priceLabel: string }) {
   /** Where "Back" from the guided form goes (upload, or preview when editing). */
   const [formReturn, setFormReturn] = useState<Step>("upload");
   const top = useRef<HTMLDivElement>(null);
+  /**
+   * Set ONLY after the server verifies a payment (Paystack, Stage 3). Kept in memory,
+   * never in the saved draft, so step 4 cannot be opened by editing browser storage.
+   */
+  const [paidOrder] = useState<{ reference: string } | null>(null);
 
   useEffect(() => saveDraft(draft), [draft]);
 
@@ -78,7 +84,7 @@ function Builder({ priceLabel }: { priceLabel: string }) {
     }
   }
 
-  const stepNumber = draft.step === "refine" ? 2 : draft.step === "preview" ? 3 : 1;
+  const stepNumber = paidOrder ? 4 : draft.step === "refine" ? 2 : draft.step === "preview" ? 3 : 1;
   const cv = draft.cv ?? emptyCv();
 
   return (
@@ -91,8 +97,17 @@ function Builder({ priceLabel }: { priceLabel: string }) {
         </p>
       )}
 
-      <div className="mt-8 [&_h2]:outline-none" key={draft.step}>
-        {draft.step === "upload" && (
+      <div className="mt-8 [&_h2]:outline-none" key={paidOrder ? "download" : draft.step}>
+        {paidOrder && (
+          <DownloadStep
+            fileName={cvFileName(cv)}
+            onDownload={() => {
+              /* Stage 3: fetch the clean PDF from the server for this verified order. */
+            }}
+          />
+        )}
+
+        {!paidOrder && draft.step === "upload" && (
           <UploadStep
             busy={busy}
             uploadedName={draft.baseCv ? draft.fileName : null}
@@ -106,7 +121,7 @@ function Builder({ priceLabel }: { priceLabel: string }) {
           />
         )}
 
-        {draft.step === "form" && (
+        {!paidOrder && draft.step === "form" && (
           <GuidedForm
             cv={cv}
             busy={busy}
@@ -118,7 +133,7 @@ function Builder({ priceLabel }: { priceLabel: string }) {
           />
         )}
 
-        {draft.step === "refine" && draft.baseCv && (
+        {!paidOrder && draft.step === "refine" && draft.baseCv && (
           <RefineStep
             cv={draft.baseCv}
             suggestions={draft.suggestions}
@@ -141,7 +156,7 @@ function Builder({ priceLabel }: { priceLabel: string }) {
           />
         )}
 
-        {draft.step === "preview" && (
+        {!paidOrder && draft.step === "preview" && (
           <PreviewStep
             cv={cv}
             template={draft.template}

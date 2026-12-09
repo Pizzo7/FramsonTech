@@ -1,26 +1,10 @@
-import fs from "node:fs";
-import path from "node:path";
-import { serviceCards, services } from "@/content/business";
 import { Container } from "@/components/ui/Section";
-import { ServicesGrid, type ServiceCardData } from "./ServicesGrid";
+import { ServiceImageCards } from "./ServiceImageCards";
 
-/** Checks at build time whether a file exists in /public. */
-function publicFileExists(urlPath: string) {
-  return fs.existsSync(path.join(process.cwd(), "public", urlPath));
-}
-
+/** Home "Our Services": heading + image cards (videos stay on the Services page). */
 export function OurServices() {
-  const items: ServiceCardData[] = serviceCards.map((card) => {
-    const svc = services.find((s) => s.slug === card.slug)!;
-    return {
-      ...card,
-      video: svc.video,
-      poster: svc.poster && publicFileExists(svc.poster) ? svc.poster : null,
-    };
-  });
-
   return (
-    <section id="services" aria-labelledby="our-services-title" className="py-20 md:py-28">
+    <section id="services" aria-labelledby="our-services-title" className="py-10 md:py-12 lg:py-14">
       <Container>
         <div className="mx-auto max-w-2xl text-center">
           <h2
@@ -33,7 +17,7 @@ export function OurServices() {
             Technology that helps your business build, automate and grow.
           </p>
         </div>
-        <ServicesGrid items={items} />
+        <ServiceImageCards />
       </Container>
     </section>
   );

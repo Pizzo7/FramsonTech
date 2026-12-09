@@ -1,16 +1,17 @@
 import Link from "next/link";
 import { business, services, nav, visibleProducts } from "@/content/business";
-import { Logo } from "@/components/site/Logo";
+import { Wordmark } from "@/components/site/Wordmark";
 import { Icon } from "@/components/ui/Icon";
 import { Container } from "@/components/ui/Section";
+import { bundlePromo, bundleLinkLabel } from "@/config/bundle-promo";
 
 export function Footer() {
   const { contact } = business;
   return (
-    <footer className="bg-navy-deep text-white/75">
-      <Container className="grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+    <footer className="bg-navy-deep text-white/75 [&_a:focus-visible]:outline-white">
+      <Container className="grid gap-10 pt-12 pb-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div>
-          <Logo light />
+          <Wordmark tone="light" />
           <p className="mt-5 max-w-xs text-sm leading-relaxed">{business.line}</p>
           <p className="mt-3 text-sm font-semibold text-white">{business.tagline}</p>
         </div>
@@ -94,6 +95,26 @@ export function Footer() {
                 </li>
               ))}
             </ul>
+          )}
+
+          {bundlePromo.enabled && (
+            <>
+              <h2 className="mt-8 text-sm font-semibold text-white">{bundlePromo.footer.heading}</h2>
+              <ul className="mt-4 space-y-3 text-sm">
+                <li>
+                  <a
+                    href={bundlePromo.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={bundleLinkLabel(bundlePromo.footer.link)}
+                    className="inline-flex items-center gap-1.5 transition hover:text-white"
+                  >
+                    {bundlePromo.footer.link}
+                    <Icon name="external" className="h-3.5 w-3.5 text-white/60" />
+                  </a>
+                </li>
+              </ul>
+            </>
           )}
         </div>
       </Container>

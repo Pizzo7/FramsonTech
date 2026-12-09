@@ -5,6 +5,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { FloatingActions } from "@/components/site/FloatingActions";
+import { wordmarkFont } from "@/lib/fonts";
 import "./globals.css";
 
 const inter = Inter({
@@ -40,11 +41,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} antialiased`}>
+    <html lang="en" className={`${inter.variable} ${wordmarkFont.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col">
         <MotionProvider>
           <Header />
-          <main id="main" className="flex-1">
+          <main id="main" className="flex-1 overflow-x-clip">
             {children}
           </main>
           <Footer />

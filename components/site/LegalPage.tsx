@@ -3,7 +3,7 @@ import { Container } from "@/components/ui/Section";
 /** Wrapper for Privacy, Terms and Refund pages. Shows a DRAFT banner. */
 export function LegalPage({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="page-top pb-20 lg:pb-20">
+    <div className="page-top pb-10 md:pb-12 lg:pb-14">
       <Container className="max-w-3xl">
         <div role="note" className="rounded-btn border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
           <strong>Draft — awaiting legal review.</strong> This page has not yet been checked by a lawyer. Text

@@ -41,12 +41,12 @@ export default function ServicesPage() {
             key={s.slug}
             id={s.slug}
             aria-labelledby={`${s.slug}-title`}
-            className={cn("scroll-mt-[8.5rem] py-12 lg:py-[72px]", i % 2 === 1 ? "bg-surface" : "bg-white")}
+            className={cn("scroll-mt-[8.5rem] py-10 md:py-12 lg:py-14", i % 2 === 1 ? "bg-surface" : "bg-white")}
           >
             <Container>
               {/* Mobile: video first, then text. Desktop: two equal columns, video side alternates. */}
               <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
-                <Reveal className={cn(videoRight && "lg:order-2")}>
+                <Reveal from={videoRight ? "right" : "left"} className={cn(videoRight && "lg:order-2")}>
                   <VideoPlayer
                     src={s.video}
                     poster={s.poster}
@@ -56,7 +56,7 @@ export default function ServicesPage() {
                     sizes="(min-width: 1180px) 558px, (min-width: 1024px) 50vw, 100vw"
                   />
                 </Reveal>
-                <Reveal delay={0.05} className={cn(videoRight && "lg:order-1")}>
+                <Reveal from={videoRight ? "left" : "right"} delay={0.05} className={cn(videoRight && "lg:order-1")}>
                   <h2 id={`${s.slug}-title`} className="text-[30px] leading-tight font-bold tracking-tight text-balance text-navy">
                     {s.title}
                   </h2>
@@ -80,7 +80,7 @@ export default function ServicesPage() {
         );
       })}
 
-      <div className="pt-24 md:pt-32">
+      <div className="pt-10 md:pt-12 lg:pt-14">
         <ContactCta />
       </div>
     </>

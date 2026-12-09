@@ -6,10 +6,10 @@ import { Reveal } from "@/components/motion/Reveal";
 
 export function ContactCta() {
   return (
-    <section aria-labelledby="cta-title" className="pb-24 md:pb-32">
+    <section aria-labelledby="cta-title" className="pb-10 md:pb-12 lg:pb-14">
       <Container>
-        <Reveal>
-          <div className="relative overflow-hidden rounded-card bg-navy px-6 py-16 text-center text-white sm:px-12 md:py-20">
+        <Reveal from="left">
+          <div className="relative overflow-hidden rounded-card bg-navy px-6 py-12 text-center text-white sm:px-12 md:py-14">
             <h2 id="cta-title" className="relative text-3xl font-bold tracking-tight text-balance sm:text-4xl">
               Have a project in mind? Let&apos;s build it together.
             </h2>

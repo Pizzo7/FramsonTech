@@ -2,13 +2,16 @@ import { process, showreel, cvDemo, getProduct, formatGhs } from "@/content/busi
 import { Hero } from "@/components/hero/Hero";
 import { OurServices } from "@/components/home/OurServices";
 import { ButtonLink } from "@/components/ui/Button";
-import { Container, Eyebrow, Section, SectionHeading } from "@/components/ui/Section";
+import { Container, Section, SectionHeading } from "@/components/ui/Section";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/motion/Reveal";
+import { sideFor } from "@/components/motion/reveal-side";
 import { VideoPlayer } from "@/components/ui/VideoPlayer";
+import { DemoVideo } from "@/components/cv/DemoVideo";
 import { Card } from "@/components/ui/Card";
 import { ContactCta } from "@/components/site/ContactCta";
 import { SelectedProjects } from "@/components/home/SelectedProjects";
+import { BundlePromo } from "@/components/home/BundlePromo";
 
 export default function HomePage() {
   const cv = getProduct("cv");
@@ -21,11 +24,10 @@ export default function HomePage() {
 
       {/* CV BUILDER PROMO */}
       {cv?.priceGhs != null && (
-        <section aria-labelledby="cv-title" className="relative overflow-hidden bg-navy-deep py-20 text-white md:py-28">
+        <section aria-labelledby="cv-title" className="relative overflow-hidden bg-navy-deep py-10 md:py-12 lg:py-14 text-white">
           <Container className="relative grid items-center gap-14 lg:grid-cols-2">
-            <Reveal>
-              <Eyebrow className="bg-white/10 text-brand-light">CV Builder</Eyebrow>
-              <h2 id="cv-title" className="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            <Reveal from="left">
+              <h2 id="cv-title" className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
                 Create a clean, professional CV right from your phone
               </h2>
               <p className="mt-4 text-lg leading-relaxed text-white/75">
@@ -51,14 +53,9 @@ export default function HomePage() {
                 </p>
               </div>
             </Reveal>
-            <Reveal delay={0.1}>
-              <VideoPlayer
-                src={cvDemo.video}
-                poster={cvDemo.poster}
-                title={cvDemo.title}
-                sizes="(min-width: 1024px) 560px, 100vw"
-                className="border-white/10 shadow-lift"
-              />
+            <Reveal from="right" delay={0.1}>
+              {/* Plays on its own when scrolled into view (muted, looping), like the service cards. */}
+              <DemoVideo src={cvDemo.video} poster={cvDemo.poster} label={cvDemo.title} description={cvDemo.description} onDark />
             </Reveal>
           </Container>
         </section>
@@ -68,11 +65,10 @@ export default function HomePage() {
       <Section labelledBy="showreel-title" className="bg-surface">
         <SectionHeading
           id="showreel-title"
-          eyebrow="Showreel"
           title={showreel.title}
           text="A short look at the kind of digital products we design and build."
         />
-        <Reveal className="mx-auto mt-12 max-w-4xl">
+        <Reveal from="right" className="mx-auto mt-10 max-w-4xl">
           <VideoPlayer
             src={showreel.video}
             poster={showreel.poster}
@@ -93,10 +89,10 @@ export default function HomePage() {
           eyebrow="How we work"
           title="A simple process from idea to support"
         />
-        <ol className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {process.map((step, i) => (
             <li key={step.title} className="relative">
-              <Reveal delay={i * 0.08} className="h-full">
+              <Reveal from={sideFor(i)} delay={i * 0.08} className="h-full">
                 <Card className="p-7 text-center">
                   <span className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-card bg-brand-tint text-brand [transform:translateZ(30px)]">
                     <Icon name={step.icon} className="h-6 w-6" />
@@ -112,6 +108,9 @@ export default function HomePage() {
           ))}
         </ol>
       </Section>
+
+      {/* DATA BUNDLE STORE PROMO (config/bundle-promo.ts) */}
+      <BundlePromo />
 
       <ContactCta />
     </>

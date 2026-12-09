@@ -17,7 +17,7 @@ export function Section({
   labelledBy?: string;
 }) {
   return (
-    <section id={id} aria-labelledby={labelledBy} className={cn("py-24 md:py-32", className)}>
+    <section id={id} aria-labelledby={labelledBy} className={cn("py-10 md:py-12 lg:py-14", className)}>
       <Container>{children}</Container>
     </section>
   );
@@ -58,7 +58,8 @@ export function SectionHeading({
       <h2
         id={id}
         className={cn(
-          "mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl",
+          eyebrow && "mt-4",
+          "text-3xl font-bold tracking-tight text-balance sm:text-4xl",
           dark ? "text-white" : "text-navy",
         )}
       >

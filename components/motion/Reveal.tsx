@@ -1,24 +1,40 @@
 "use client";
 
 import { motion } from "motion/react";
+import type { RevealFrom } from "./reveal-side";
 
-/** Smooth fade-up when the element scrolls into view. */
+/** Start offsets for each direction (px). */
+const OFFSET: Record<RevealFrom, { x: number; y: number }> = {
+  left: { x: -56, y: 0 },
+  right: { x: 56, y: 0 },
+  up: { x: 0, y: 24 },
+};
+
+/**
+ * Slides an element in smoothly when it scrolls into view (once).
+ * `from` picks the side it comes from. With "reduce motion" turned on,
+ * MotionConfig (reducedMotion="user") drops the slide and keeps a simple fade.
+ * <main> clips sideways overflow, so the slide never causes horizontal scrolling.
+ */
 export function Reveal({
   children,
   delay = 0,
+  from = "up",
   className,
 }: {
   children: React.ReactNode;
   delay?: number;
+  from?: RevealFrom;
   className?: string;
 }) {
+  const o = OFFSET[from];
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, x: o.x, y: o.y }}
+      whileInView={{ opacity: 1, x: 0, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -60px 0px" }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay }}
+      transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1], delay }}
     >
       {children}
     </motion.div>

@@ -165,47 +165,56 @@ export const services: Service[] = [
 /* Video and poster come from `services` above (same slug).           */
 /* ------------------------------------------------------------------ */
 
+/** Home page "Our Services" cards. Each shows an image (the Services page keeps the videos). */
 export const serviceCards: {
   slug: ServiceSlug;
   title: string;
   summary: string;
   points: [string, string, string];
+  image: { src: string; alt: string };
 }[] = [
   {
     slug: "web",
     title: "Websites & Web Apps",
     summary: "Fast, modern websites that help customers find and trust your business.",
     points: ["Business websites", "Online stores", "Web applications"],
+    image: { src: "/images/coding.png", alt: "A developer writing code on a laptop and two monitors" },
   },
   {
     slug: "software",
     title: "Custom Software & SaaS",
     summary: "Systems built around the way your business works.",
     points: ["Inventory and sales", "Customer management", "Dashboards"],
+    image: { src: "/images/software-development.png", alt: "A laptop showing the words Software Development, surrounded by technology icons" },
   },
   {
     slug: "mobile",
     title: "Mobile Apps",
     summary: "Android and iOS apps your customers and staff can use anywhere.",
     points: ["Customer apps", "Business apps", "Connected platforms"],
+    image: { src: "/brand/thumbnails/3-mobile-apps-thumb.jpg", alt: "Three phone screens showing shop, delivery and booking apps" },
   },
   {
     slug: "networking",
     title: "Networking & IT Infrastructure",
     summary: "Reliable office networks, set up and maintained.",
     points: ["LAN and Wi-Fi", "Routers and switches", "Troubleshooting"],
+    image: { src: "/images/networking.png", alt: "Blue network cables plugged into a server rack" },
   },
   {
     slug: "support",
     title: "IT Support & Technology Services",
     summary: "Help when computers and software stop working.",
     points: ["Setup and repairs", "Software installation", "Maintenance"],
+    image: { src: "/images/it-support.png", alt: "A smiling IT support agent wearing a headset at a computer" },
   },
 ];
 
 /** Demo of the CV Builder flow (home promo + CV Builder page). */
 export const cvDemo = {
   title: "How the CV Builder works",
+  description:
+    "Demo of the CV builder: upload, AI improves wording, preview, pay with Mobile Money or card, download PDF.",
   video: "/brand/videos/cv-builder-demo.mp4",
   poster: "/brand/thumbnails/cv-builder-demo-thumb.jpg",
 };

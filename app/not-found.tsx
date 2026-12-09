@@ -3,7 +3,7 @@ import { Container } from "@/components/ui/Section";
 
 export default function NotFound() {
   return (
-    <div className="relative overflow-hidden bg-surface page-top pb-28 lg:pb-28">
+    <div className="relative overflow-hidden bg-surface page-top pb-10 md:pb-12 lg:pb-14">
       <Container className="relative max-w-xl text-center">
         <p className="text-8xl font-extrabold tracking-tight text-navy">
           404

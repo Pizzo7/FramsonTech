@@ -4,6 +4,7 @@ import { Section, SectionHeading } from "@/components/ui/Section";
 import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/motion/Reveal";
+import { sideFor } from "@/components/motion/reveal-side";
 
 /** Home page "Selected Projects". Reads data/projects.ts and hides itself when nothing has show: true. */
 export function SelectedProjects() {
@@ -11,10 +12,10 @@ export function SelectedProjects() {
   return (
     <Section labelledBy="projects-title">
       <SectionHeading id="projects-title" eyebrow="Our work" title="Selected Projects" />
-      <ul className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {visibleProjects.map((p, i) => (
           <li key={p.name}>
-            <Reveal delay={i * 0.06} className="h-full">
+            <Reveal from={sideFor(i)} delay={i * 0.06} className="h-full">
               <Card className="flex h-full flex-col overflow-hidden">
                 {p.image && (
                   <div className="relative aspect-video border-b border-line bg-surface">

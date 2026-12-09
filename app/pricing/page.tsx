@@ -5,6 +5,7 @@ import { ButtonLink, ExternalButton } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Card } from "@/components/ui/Card";
 import { Reveal } from "@/components/motion/Reveal";
+import { sideFor } from "@/components/motion/reveal-side";
 
 export const metadata: Metadata = {
   title: "Pricing",
@@ -24,7 +25,7 @@ export default function PricingPage() {
         <ul className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
           {visibleProducts.map((p, i) => (
             <li key={p.id}>
-              <Reveal delay={i * 0.06} className="h-full">
+              <Reveal from={sideFor(i)} delay={i * 0.06} className="h-full">
                 <Card className="flex flex-col p-8">
                   <h2 className="text-xl font-bold text-navy">{p.name}</h2>
                   <p className="mt-2 text-muted">{p.summary}</p>
@@ -49,7 +50,7 @@ export default function PricingPage() {
             </li>
           ))}
           <li>
-            <Reveal delay={0.12} className="h-full">
+            <Reveal from="right" delay={0.12} className="h-full">
               <div className="flex h-full flex-col rounded-card bg-navy p-8 text-white">
                 <h2 className="text-xl font-bold">Websites, software & IT</h2>
                 <p className="mt-2 text-white/75">

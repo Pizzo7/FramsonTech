@@ -32,7 +32,7 @@ export default function ContactPage() {
       />
       <Section>
         <div className="grid gap-12 lg:grid-cols-[1fr_1.3fr]">
-          <Reveal>
+          <Reveal from="left">
             <h2 className="text-2xl font-bold text-navy">Reach us directly</h2>
             <ul className="mt-6 grid gap-4">
               {items.map((it) => {
@@ -65,7 +65,7 @@ export default function ContactPage() {
             </ul>
           </Reveal>
 
-          <Reveal delay={0.1}>
+          <Reveal from="right" delay={0.1}>
             <div className="rounded-card border border-line bg-surface p-6 sm:p-10">
               <h2 className="text-2xl font-bold text-navy">Send us a message</h2>
               <p className="mt-2 text-muted">Fill this in and we will open WhatsApp with your message ready.</p>

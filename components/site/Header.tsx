@@ -1,12 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { business, headerNav, home } from "@/content/business";
+import { headerNav, home } from "@/content/business";
 import { Icon } from "@/components/ui/Icon";
+import { Wordmark } from "./Wordmark";
 import { cn } from "@/lib/cn";
 
 /** False while the server renders and while React hydrates, true right after. */
@@ -102,13 +102,8 @@ export function Header() {
         </a>
 
         <div className="relative mx-auto flex h-[calc(var(--header-h)-1px)] max-w-[1240px] items-center justify-between gap-3 px-4 sm:px-6">
-          {/* Logo */}
-          <Link href="/" className="relative z-10 flex shrink-0 items-center gap-2.5 rounded-[4px]" aria-label={`${business.name}, home`}>
-            <Image src="/brand/logo/framson-mark.svg" alt="" width={34} height={33} priority unoptimized className="h-8 w-auto" />
-            <span className="text-[1.02rem] leading-none font-bold tracking-tight whitespace-nowrap">
-              <span className="text-[#0B1B3F]">Framson</span> <span className="text-[#1D4ED8]">Technologies</span>
-            </span>
-          </Link>
+          {/* Logo + wordmark (links home) */}
+          <Wordmark className="relative z-10" />
 
           {/* Desktop links, centred in the header.
               `key` re-creates them right after hydration so the active link is right even on

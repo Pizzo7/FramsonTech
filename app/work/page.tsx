@@ -19,7 +19,7 @@ export default function WorkPage() {
       <PageHero eyebrow="Our work" title="Projects we have built" />
       <Section>
         {projects.length === 0 ? (
-          <Reveal>
+          <Reveal from="left">
             <div className="mx-auto max-w-xl rounded-card border border-line bg-surface px-6 py-16 text-center">
               <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-btn border border-line bg-white text-navy">
                 <Icon name="build" className="h-6 w-6" />

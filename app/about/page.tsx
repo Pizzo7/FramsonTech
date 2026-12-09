@@ -3,6 +3,7 @@ import { business, services, process } from "@/content/business";
 import { PageHero, Section, SectionHeading } from "@/components/ui/Section";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/motion/Reveal";
+import { sideFor } from "@/components/motion/reveal-side";
 import { Card } from "@/components/ui/Card";
 import { ContactCta } from "@/components/site/ContactCta";
 
@@ -19,7 +20,7 @@ export default function AboutPage() {
 
       <Section labelledBy="about-what">
         <div className="grid gap-12 lg:grid-cols-2">
-          <Reveal>
+          <Reveal from="left">
             <SectionHeading
               id="about-what"
               align="left"
@@ -28,7 +29,7 @@ export default function AboutPage() {
               text="We help businesses use technology well, from building software and apps to setting up networks and keeping computers running."
             />
           </Reveal>
-          <Reveal delay={0.1}>
+          <Reveal from="right" delay={0.1}>
             <ul className="grid gap-3">
               {services.map((s) => (
                 <li key={s.slug}>
@@ -47,10 +48,10 @@ export default function AboutPage() {
 
       <Section className="bg-surface" labelledBy="about-how">
         <SectionHeading id="about-how" eyebrow="How we work" title="Discuss. Plan. Build. Support." />
-        <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {process.map((step, i) => (
             <li key={step.title}>
-              <Reveal delay={i * 0.06} className="h-full">
+              <Reveal from={sideFor(i)} delay={i * 0.06} className="h-full">
                 <Card className="p-6">
                   <p className="text-sm font-bold text-brand">Step {i + 1}</p>
                   <h3 className="mt-2 text-lg font-bold text-navy">{step.title}</h3>
@@ -62,7 +63,7 @@ export default function AboutPage() {
         </ol>
       </Section>
 
-      <div className="pt-20 md:pt-28">
+      <div className="pt-10 md:pt-12 lg:pt-14">
         <ContactCta />
       </div>
     </>
