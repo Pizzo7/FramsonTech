@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { projects } from "@/content/business";
+import { visibleProjects as projects } from "@/data/projects";
 import { PageHero, Section } from "@/components/ui/Section";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";

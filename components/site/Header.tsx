@@ -19,7 +19,7 @@ const useHydrated = () =>
   );
 
 /**
- * Fixed, translucent white header (64px).
+ * Fixed, solid white header (64px) with a 1px bottom border.
  * Desktop (1024px and up): logo · centred links · "Build your CV" + "Let's Build Together".
  * Below 1024px: logo · (button from 768px) · menu button that opens a panel.
  * Links: grey text; hover turns navy and an underline slides in from the left.
@@ -29,7 +29,6 @@ export function Header() {
   const pathname = usePathname();
   const hydrated = useHydrated();
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [lastPath, setLastPath] = useState(pathname);
   const headerRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -45,15 +44,6 @@ export function Header() {
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
   const cv = home.secondaryCta;
-  const cta = home.primaryCta;
-
-  // Slightly more solid background once the page is scrolled.
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   // Mobile menu: Escape and outside tap close it; focus moves into the panel.
   useEffect(() => {
@@ -102,10 +92,7 @@ export function Header() {
 
       <header
         ref={headerRef}
-        className={cn(
-          "header-in fixed inset-x-0 top-0 z-50 border-b border-transparent shadow-[0_8px_30px_-18px_rgba(11,27,63,0.25)] backdrop-blur-md transition-colors duration-200",
-          scrolled || open ? "bg-white/96" : "bg-white/92",
-        )}
+        className="header-in fixed inset-x-0 top-0 z-50 border-b border-[#E2E8F0] bg-white"
       >
         <a
           href="#main"
@@ -140,18 +127,10 @@ export function Header() {
 
           {/* Right side */}
           <div key={hydrated ? "client" : "server"} className="relative z-10 flex items-center gap-5">
-            <div className="hidden lg:block">
-              <NavLink href={cv.href} active={isActive(cv.href)} tone="blue">
-                <Icon name="file" className="h-4 w-4" />
-                {cv.label}
-              </NavLink>
+            {/* The only button in the header: Build your CV (from 768px; in the menu on phones). */}
+            <div className="hidden md:block">
+              <CvButton href={cv.href} label={cv.label} active={isActive(cv.href)} />
             </div>
-            <Link
-              href={cta.href}
-              className="hidden items-center justify-center rounded-[4px] border border-[#0B1B3F] bg-[#0B1B3F] px-4 py-2 text-sm font-medium tracking-wide whitespace-nowrap text-white transition-colors duration-300 hover:border-[#1D4ED8] hover:bg-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] md:inline-flex"
-            >
-              {cta.label}
-            </Link>
 
             {/* Menu button: three lines that turn into an X */}
             <button
@@ -201,7 +180,7 @@ export function Header() {
             >
               <nav aria-label="Mobile">
                 <ul className="flex flex-col">
-                  {[...headerNav, { label: cv.label, href: cv.href }].map((item) => {
+                  {headerNav.map((item) => {
                     const active = isActive(item.href);
                     return (
                       <li key={item.href}>
@@ -223,13 +202,9 @@ export function Header() {
                     );
                   })}
                 </ul>
-                <Link
-                  href={cta.href}
-                  onClick={() => setOpen(false)}
-                  className="mt-4 flex min-h-12 w-full items-center justify-center rounded-[4px] bg-[#0B1B3F] px-4 text-base font-medium tracking-wide text-white transition-colors hover:bg-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
-                >
-                  {cta.label}
-                </Link>
+                <div className="mt-4">
+                  <CvButton href={cv.href} label={cv.label} active={isActive(cv.href)} full onNavigate={() => setOpen(false)} />
+                </div>
               </nav>
             </motion.div>
           )}
@@ -240,39 +215,56 @@ export function Header() {
 }
 
 /**
- * Text link with an underline that slides in from the left on hover (200ms).
- * The underline sits inside the link, so it is exactly as wide as the text.
+ * Text link with a 2px blue (#1D4ED8) underline 6px below the text. It slides in from the left
+ * on hover (200ms) and is always shown on the current page (aria-current="page").
+ * The link has no side padding, so the underline is exactly as wide as the text.
  */
-function NavLink({
-  href,
-  active,
-  tone = "grey",
-  children,
-}: {
-  href: string;
-  active: boolean;
-  tone?: "grey" | "blue";
-  children: React.ReactNode;
-}) {
+function NavLink({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={cn(
-        "group relative inline-flex items-center gap-1.5 rounded-[2px] py-1 text-sm tracking-wide whitespace-nowrap transition-colors duration-75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1D4ED8]",
-        tone === "blue"
-          ? "font-medium text-[#1D4ED8]"
-          : "text-[#475569] hover:text-[#0B1B3F] aria-[current=page]:text-[#0B1B3F]",
-      )}
+      className="group relative inline-flex items-center gap-1.5 rounded-[2px] py-1 text-sm tracking-wide whitespace-nowrap text-[#475569] transition-colors duration-75 hover:text-[#0B1B3F] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1D4ED8] aria-[current=page]:text-[#0B1B3F]"
     >
       {children}
       <span
         aria-hidden="true"
-        className={cn(
-          "pointer-events-none absolute -bottom-0.5 left-0 h-[1.5px] w-full origin-left scale-x-0 transition-transform duration-200 ease-out group-hover:scale-x-100 group-aria-[current=page]:scale-x-100",
-          tone === "blue" ? "bg-[#1D4ED8]" : "bg-[#0B1B3F]",
-        )}
+        className="pointer-events-none absolute top-[calc(100%+2px)] left-0 h-[2px] w-full origin-left scale-x-0 bg-[#1D4ED8] transition-transform duration-200 ease-out group-hover:scale-x-100 group-aria-[current=page]:scale-x-100"
       />
+    </Link>
+  );
+}
+
+/**
+ * Solid blue "Build your CV" button with a file icon; the arrow nudges right on hover.
+ * On the CV Builder page it gets aria-current="page" and a light blue ring.
+ */
+function CvButton({
+  href,
+  label,
+  active,
+  full = false,
+  onNavigate,
+}: {
+  href: string;
+  label: string;
+  active: boolean;
+  full?: boolean;
+  onNavigate?: () => void;
+}) {
+  return (
+    <Link
+      href={href}
+      onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "group inline-flex items-center justify-center gap-2 rounded-btn bg-[#1D4ED8] font-semibold whitespace-nowrap text-white transition-colors duration-200 hover:bg-[#1E40AF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] aria-[current=page]:ring-4 aria-[current=page]:ring-[#DBEAFE]",
+        full ? "flex min-h-12 w-full px-5 text-base" : "h-10 px-4 text-sm",
+      )}
+    >
+      <Icon name="file" className="h-4 w-4" />
+      {label}
+      <Icon name="arrow" className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
     </Link>
   );
 }

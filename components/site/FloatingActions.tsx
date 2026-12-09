@@ -47,10 +47,10 @@ export function FloatingActions() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.9 }}
             transition={{ duration: 0.2 }}
-            className="fixed right-[20px] bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-40 flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-navy shadow-[0_4px_12px_rgba(11,27,63,0.2)] transition hover:scale-105 hover:text-chat sm:right-[30px] sm:bottom-[calc(96px+env(safe-area-inset-bottom,0px))]"
+            className="fixed right-[28px] bottom-[calc(92px+env(safe-area-inset-bottom,0px))] z-40 flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-navy shadow-[0_4px_12px_rgba(11,27,63,0.2)] transition hover:scale-105 hover:text-chat sm:right-[30px] sm:bottom-[calc(96px+env(safe-area-inset-bottom,0px))]"
+            aria-label="Back to top"
           >
             <Icon name="arrow" className="h-5 w-5 -rotate-90" />
-            <span className="sr-only">Back to top</span>
           </motion.button>
         )}
       </AnimatePresence>
@@ -133,7 +133,7 @@ function ChatAssistant({ open, setOpen }: { open: boolean; setOpen: (v: boolean)
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-2 bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-50 flex max-h-[min(36rem,calc(100dvh-7rem))] origin-bottom-right flex-col overflow-hidden rounded-card bg-white shadow-soft border border-line sm:inset-x-auto sm:right-6 sm:bottom-[calc(96px+env(safe-area-inset-bottom,0px))] sm:w-[24rem]"
+            className="fixed inset-x-2 bottom-[calc(92px+env(safe-area-inset-bottom,0px))] z-50 flex max-h-[min(36rem,calc(100dvh-7rem))] origin-bottom-right flex-col overflow-hidden rounded-card bg-white shadow-soft border border-line sm:inset-x-auto sm:right-6 sm:bottom-[calc(96px+env(safe-area-inset-bottom,0px))] sm:w-[24rem]"
           >
             {/* Header */}
             <div className="flex items-center gap-3 border-b border-line bg-white px-4 py-3.5 text-navy">
@@ -262,7 +262,7 @@ function ChatAssistant({ open, setOpen }: { open: boolean; setOpen: (v: boolean)
         aria-expanded={open}
         aria-label="Chat with us"
         aria-haspopup="dialog"
-        className="fixed right-4 bottom-[calc(16px+env(safe-area-inset-bottom,0px))] z-50 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-chat text-white shadow-[0_4px_12px_rgba(11,27,63,0.2)] transition duration-200 hover:scale-105 hover:bg-chat-hover sm:right-6 sm:bottom-[calc(24px+env(safe-area-inset-bottom,0px))] sm:h-14 sm:w-14"
+        className="fixed right-6 bottom-[calc(24px+env(safe-area-inset-bottom,0px))] z-50 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-chat text-white shadow-[0_4px_12px_rgba(11,27,63,0.2)] transition duration-200 hover:scale-105 hover:bg-chat-hover sm:h-14 sm:w-14"
       >
         <Icon name={open ? "close" : "chat"} className="h-6 w-6" />
       </button>

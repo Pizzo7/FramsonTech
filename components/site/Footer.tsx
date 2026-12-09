@@ -99,8 +99,9 @@ export function Footer() {
       </Container>
 
       <div className="border-t border-white/10">
-        {/* Extra bottom space so the fixed chat button never covers these links. */}
-        <Container className="flex flex-col gap-3 pt-6 pb-24 text-xs sm:flex-row sm:items-center sm:justify-between">
+        {/* Below 1280px the fixed chat and back-to-top buttons can sit over this row, so it gets
+            144px of bottom space; wider screens keep the text clear of them anyway. */}
+        <Container className="flex flex-col gap-3 pt-6 pb-36 xl:pb-8 text-xs sm:flex-row sm:items-center sm:justify-between">
           <p>© {business.name}. All rights reserved.</p>
           <ul className="flex flex-wrap gap-x-5 gap-y-2">
             <li>

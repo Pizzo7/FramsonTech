@@ -366,17 +366,7 @@ export function getProduct(id: ProductId) {
 /* Portfolio                                                           */
 /* ------------------------------------------------------------------ */
 
-export type Project = {
-  name: string;
-  summary: string;
-  role: string;
-  image: string | null;
-  link?: string;
-};
-
-// TODO(owner): add REAL projects only. While empty, the site shows
-// "Case studies coming soon".
-export const projects: Project[] = [];
+// Projects live in data/projects.ts (only items with show: true are displayed).
 
 /** Links in the top header bar. */
 export const headerNav = [

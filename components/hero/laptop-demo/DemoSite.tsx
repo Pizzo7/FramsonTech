@@ -2,7 +2,7 @@ import s from "./demo.module.css";
 
 /**
  * EDIT ME: the pretend website shown on the laptop.
- * It is called "Your Business" so nobody mistakes it for a real client.
+ * It is called "Your Business" so nobody mistakes it for a real business.
  * All sizes are in `em`, so it scales with the laptop screen.
  */
 const SERVICES = [

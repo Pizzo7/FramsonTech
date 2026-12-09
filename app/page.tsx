@@ -8,6 +8,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { VideoPlayer } from "@/components/ui/VideoPlayer";
 import { Card } from "@/components/ui/Card";
 import { ContactCta } from "@/components/site/ContactCta";
+import { SelectedProjects } from "@/components/home/SelectedProjects";
 
 export default function HomePage() {
   const cv = getProduct("cv");
@@ -21,8 +22,6 @@ export default function HomePage() {
       {/* CV BUILDER PROMO */}
       {cv?.priceGhs != null && (
         <section aria-labelledby="cv-title" className="relative overflow-hidden bg-navy-deep py-20 text-white md:py-28">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          </div>
           <Container className="relative grid items-center gap-14 lg:grid-cols-2">
             <Reveal>
               <Eyebrow className="bg-white/10 text-brand-light">CV Builder</Eyebrow>
@@ -83,6 +82,9 @@ export default function HomePage() {
           />
         </Reveal>
       </Section>
+
+      {/* SELECTED PROJECTS (hidden until data/projects.ts has show: true items) */}
+      <SelectedProjects />
 
       {/* HOW WE WORK */}
       <Section labelledBy="process-title">

@@ -76,10 +76,10 @@ export function SectionHeading({
 /** Page header used at the top of inner pages. */
 export function PageHero({ eyebrow, title, text }: { eyebrow?: string; title: string; text?: string }) {
   return (
-    <section className="border-b border-line bg-surface pt-32 pb-16 md:pt-40 md:pb-20">
+    <section className="page-top border-b border-line bg-surface">
       <Container>
-        {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-        <h1 className="mt-3 max-w-3xl text-4xl font-bold tracking-tight text-balance text-navy sm:text-5xl">
+        {eyebrow && <Eyebrow className="mb-3">{eyebrow}</Eyebrow>}
+        <h1 className="max-w-3xl text-4xl font-bold tracking-tight text-balance text-navy sm:text-5xl">
           {title}
         </h1>
         {text && <p className="mt-5 max-w-2xl text-lg leading-relaxed text-pretty text-muted">{text}</p>}
