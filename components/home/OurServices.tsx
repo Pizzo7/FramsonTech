@@ -5,7 +5,7 @@ import { ServiceStack } from "./ServiceStack";
 /** Home "Our Services": heading, then a swipeable stack on phones and a grid from 768px. */
 export function OurServices() {
   return (
-    <section id="services" aria-labelledby="our-services-title" className="py-10 md:py-12 lg:py-14">
+    <section id="services" aria-labelledby="our-services-title" className="py-10 max-md:pb-14 md:py-12 lg:py-14">
       <Container>
         <div className="mx-auto max-w-2xl text-center">
           <h2

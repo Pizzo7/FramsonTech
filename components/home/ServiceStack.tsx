@@ -6,6 +6,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExter
 import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue, type PanInfo } from "motion/react";
 import { serviceCards } from "@/content/business";
 import { Icon } from "@/components/ui/Icon";
+import { dismissSwipeHint, SwipeHint, swipeHintSeen } from "./SwipeHint";
 import { cn } from "@/lib/cn";
 
 /** How far (finger px) or how fast a swipe has to be before the card is thrown away. */
@@ -15,7 +16,7 @@ const THROW_VELOCITY = 500;
 const OFF_SCREEN = 420;
 /** Cards you can see in the stack; the rest are hidden (but stay loaded). */
 const VISIBLE = 3;
-/** Card travel (px) at which the cards behind have fully moved up. */
+/** Card travel (px) at which the cards behind have fully moved forward. */
 const FULL_PULL = 60;
 
 /** The "pop" when a card comes forward. */
@@ -24,6 +25,9 @@ const SPRING = { type: "spring", stiffness: 380, damping: 30, mass: 0.9 } as con
 const EXIT = { ...SPRING, restDelta: 45, restSpeed: 100000 } as const;
 /** Low-end phones and "reduce motion": a plain quick slide and fade. */
 const SIMPLE = { type: "tween", duration: 0.18, ease: "easeOut" } as const;
+/** How far the first card slides, once, to show that it moves. */
+const PEEK = 28;
+let peeked = false; // once per visit
 
 /** Fade the floating chat buttons while a card is being dragged (see globals.css). */
 let showButtonsTimer: ReturnType<typeof setTimeout> | undefined;
@@ -48,7 +52,7 @@ const useLowEndPhone = () =>
  */
 const CONTENTS = serviceCards.map((item, i) => (
   <div key={item.slug} data-content className="flex flex-col">
-    <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-[#0B1B3F]">
+    <div className="relative aspect-[2/1] w-full shrink-0 overflow-hidden bg-[#0B1B3F]">
       <Image
         src={item.image.src}
         alt={item.image.alt}
@@ -64,8 +68,8 @@ const CONTENTS = serviceCards.map((item, i) => (
     </div>
     <div className="flex flex-col p-5">
       <h3 className="text-xl leading-snug font-bold tracking-tight text-navy">{item.title}</h3>
-      <p className="mt-3 leading-relaxed text-muted">{item.summary}</p>
-      <ul className="mt-5 space-y-2.5">
+      <p className="mt-2 line-clamp-2 text-[15px] leading-6 text-muted">{item.summary}</p>
+      <ul className="mt-3 space-y-2">
         {item.points.map((p) => (
           <li key={p} className="flex items-start gap-3 leading-6 text-navy">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-tint text-brand">
@@ -75,7 +79,7 @@ const CONTENTS = serviceCards.map((item, i) => (
           </li>
         ))}
       </ul>
-      <div className="pt-6">
+      <div className="pt-3">
         <Link
           href={`/services#${item.slug}`}
           draggable={false}
@@ -107,8 +111,17 @@ export function ServiceStack() {
   /** 0 → 1 as the front card is pulled away: moves the cards behind forward. */
   const pull = useMotionValue(0);
 
-  const go = useCallback((step: number) => setState((s) => ({ index: (s.index + step + n) % n, dir: step > 0 ? 1 : -1 })), [n]);
-  const jumpTo = (i: number) => setState((s) => (i === s.index ? s : { index: i, dir: i > s.index ? 1 : -1 }));
+  const go = useCallback(
+    (step: number) => {
+      dismissSwipeHint();
+      setState((s) => ({ index: (s.index + step + n) % n, dir: step > 0 ? 1 : -1 }));
+    },
+    [n],
+  );
+  const jumpTo = (i: number) => {
+    dismissSwipeHint();
+    setState((s) => (i === s.index ? s : { index: i, dir: i > s.index ? 1 : -1 }));
+  };
 
   // Every card is as tall as the tallest. Measured on mount and after a resize, never during a swipe.
   const stackRef = useRef<HTMLDivElement>(null);
@@ -146,6 +159,29 @@ export function ServiceStack() {
   }, [index]);
 
   useEffect(() => () => setDragging(false), []);
+
+  // The first time the stack comes into view, nudge the front card to show it can be swiped.
+  const [peek, setPeek] = useState(false);
+  useEffect(() => {
+    const stack = stackRef.current;
+    if (!stack || reduce || peeked) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting || peeked) return;
+        if (!window.matchMedia("(pointer: coarse) and (max-width: 767px)").matches || swipeHintSeen()) return;
+        peeked = true;
+        io.disconnect();
+        timer = setTimeout(() => setPeek(true), 350);
+      },
+      { threshold: 0.5 },
+    );
+    io.observe(stack);
+    return () => {
+      clearTimeout(timer);
+      io.disconnect();
+    };
+  }, [reduce]);
   return (
     <section
       role="region"
@@ -161,7 +197,7 @@ export function ServiceStack() {
           go(-1);
         }
       }}
-      className="mt-6 rounded-[20px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand md:hidden"
+      className="mt-4 rounded-[20px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand md:hidden"
     >
       {/* Indicators + counter */}
       <div className="flex items-center justify-between gap-4">
@@ -191,10 +227,12 @@ export function ServiceStack() {
         </p>
       </div>
 
-      {/* Stack: room for the two layers underneath, plus clear space before what follows. */}
-      <div ref={stackRef} data-stack className="relative mt-3 pb-20" style={{ height: height ? height + 80 : 640 }}>
+      <SwipeHint />
+
+      {/* Stack: 32px on top for the two cards peeking out behind the front one. */}
+      <div ref={stackRef} data-stack className="relative pt-8" style={{ height: height ? height + 32 : 500 }}>
         {serviceCards.map((item, i) => (
-          <StackCard key={item.slug} pos={(i - index + n) % n} dir={dir} simple={simple} pull={pull} height={height} onSwipe={go}>
+          <StackCard key={item.slug} pos={(i - index + n) % n} dir={dir} simple={simple} pull={pull} height={height} peek={peek} onSwipe={go}>
             {CONTENTS[i]}
           </StackCard>
         ))}
@@ -218,7 +256,7 @@ export function ServiceStack() {
 
 /**
  * One card. The same element stays mounted as it moves through the stack.
- * Outer layer: place in the stack (`depth` 0 = front, 1 and 2 behind).
+ * Outer layer: place in the stack (`depth` 0 = front; 1 and 2 behind, peeking 14px and 28px above).
  * Inner layer: the finger drag, the throw and the return (`x`).
  */
 function StackCard({
@@ -227,6 +265,7 @@ function StackCard({
   simple,
   pull,
   height,
+  peek,
   onSwipe,
   children,
 }: {
@@ -235,6 +274,8 @@ function StackCard({
   simple: boolean;
   pull: MotionValue<number>;
   height: number | undefined;
+  /** Turns true once, to play the "this moves" nudge on the front card. */
+  peek: boolean;
   onSwipe: (step: number) => void;
   children: React.ReactNode;
 }) {
@@ -244,7 +285,7 @@ function StackCard({
 
   const depth = useMotionValue(settled);
   const scale = useTransform(depth, (d) => 1 - 0.06 * d);
-  const y = useTransform(depth, (d) => 14 * d);
+  const y = useTransform(depth, (d) => -14 * d); // cards behind peek out above
   const layerOpacity = useTransform(depth, [0, 1, 2, 3], [1, 0.9, 0.7, 0]);
   const visibility = useTransform(depth, (d) => (d > 2.98 ? "hidden" : "visible"));
   const zIndex = useMotionValue(VISIBLE - settled);
@@ -254,6 +295,14 @@ function StackCard({
   const fade = useTransform(x, [-OFF_SCREEN, -160, 0, 160, OFF_SCREEN], [0, 0.8, 1, 0.8, 0]);
 
   const dragged = useRef(0);
+
+  // The one-time peek: slide left, then spring back.
+  const hasPeeked = useRef(false);
+  useEffect(() => {
+    if (!peek || !front || hasPeeked.current) return;
+    hasPeeked.current = true;
+    animate(x, -PEEK, { duration: 0.25, ease: "easeOut" }).then(() => animate(x, 0, { type: "spring", duration: 0.35, bounce: 0.45 }));
+  }, [peek, front, x]);
 
   // While the front card is pulled, the two behind it follow the finger.
   useMotionValueEvent(pull, "change", (p) => {
@@ -313,7 +362,7 @@ function StackCard({
       inert={!front}
       aria-hidden={!front}
       style={{ scale, y, opacity: layerOpacity, visibility, zIndex, pointerEvents: front ? "auto" : "none" }}
-      className={cn("absolute inset-x-0 top-0 origin-bottom", near && "will-change-transform")}
+      className={cn("absolute inset-x-0 top-8 origin-top", near && "will-change-transform")}
     >
       <motion.article
         drag={front ? "x" : false}
@@ -336,6 +385,7 @@ function StackCard({
         }}
         onDrag={(_, info) => {
           dragged.current = info.offset.x;
+          if (Math.abs(info.offset.x) > 20) dismissSwipeHint();
           pull.set(Math.min(Math.abs(x.get()) / FULL_PULL, 1));
         }}
         onDragEnd={front ? onDragEnd : undefined}

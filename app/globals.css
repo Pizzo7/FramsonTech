@@ -69,6 +69,22 @@ html[data-stack-dragging] .floating-action {
   pointer-events: none;
 }
 
+/* The arrow in "Swipe to see more" nudges left and right. */
+@media (prefers-reduced-motion: no-preference) {
+  .swipe-nudge {
+    animation: swipe-nudge 1.2s ease-in-out infinite;
+  }
+}
+@keyframes swipe-nudge {
+  0%,
+  100% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+
 /* Header fades in on first load (short and subtle). */
 .header-in {
   animation: header-in 0.3s ease-out both;
