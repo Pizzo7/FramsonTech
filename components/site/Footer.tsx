@@ -17,7 +17,7 @@ export function Footer() {
     <footer className="bg-navy-deep text-white/75 [&_a:focus-visible]:outline-white">
       <Container className="grid gap-10 pt-10 pb-8 md:grid-cols-2 md:pt-14 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div>
-          <Wordmark tone="light" size="lg" />
+          <Wordmark variant="footer" />
           <p className="mt-5 max-w-xs text-sm leading-relaxed">{business.line}</p>
           <p className="mt-3 text-sm font-semibold text-white">{business.tagline}</p>
         </div>

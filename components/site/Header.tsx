@@ -142,7 +142,7 @@ export function Header() {
           )}
         >
           <div className="flex shrink-0 items-center">
-            <Wordmark className="max-[399px]:[&>span]:text-[17px] lg:max-xl:[&>span]:text-[18px]" />
+            <Wordmark />
             <span aria-hidden="true" data-divider className="mx-4 hidden h-8 w-px bg-[#E2E8F0] lg:block xl:mx-6" />
           </div>
 
