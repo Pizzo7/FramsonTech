@@ -18,6 +18,8 @@ export type Founder = {
   photoAlt: string;
   /** One short line, at most 8 words. */
   line: string;
+  /** Optional quote in the founder's own words. Leave "" to hide it. Never write one for them. */
+  quote: string;
   linkedin: string | null;
   email?: string;
 };
@@ -30,6 +32,7 @@ export const founders: Founder[] = [
     photo: "/founders/sam.jpeg",
     photoAlt: "Dzineli Sampson Wovenu, co-founder of Framson Technologies",
     line: "Builds websites, apps and custom software.",
+    quote: "",
     linkedin: null,
   },
   {
@@ -39,6 +42,7 @@ export const founders: Founder[] = [
     photo: null,
     photoAlt: "Gemegah Franklin, co-founder of Framson Technologies",
     line: "SET ME",
+    quote: "",
     linkedin: null,
   },
 ];

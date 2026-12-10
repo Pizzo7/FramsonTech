@@ -13,6 +13,7 @@ import { Faq } from "@/components/sections/Faq";
 import { ProjectShowcase } from "@/components/work/ProjectShowcase";
 import { BundlePromo } from "@/components/home/BundlePromo";
 import { FoundedLine } from "@/components/home/FoundedLine";
+import { StatsBand } from "@/components/home/StatsBand";
 
 export default function HomePage() {
   const cv = getProduct("cv");
@@ -61,6 +62,9 @@ export default function HomePage() {
 
       {/* OUR WORK: first 3 projects from data/projects.ts (hidden if none have show: true) */}
       <ProjectShowcase variant="home" />
+
+      {/* STATS BAND (config/stats.ts) — hidden with fewer than 3 stats */}
+      <StatsBand />
 
       {/* HOW WE WORK (config/process.ts) */}
       <HowWeWork />
