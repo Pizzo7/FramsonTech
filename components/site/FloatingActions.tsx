@@ -267,7 +267,7 @@ function ChatAssistant({ open, setOpen }: { open: boolean; setOpen: (v: boolean)
         aria-label="Chat with us"
         aria-haspopup="dialog"
         className={cn(
-          "floating-action fixed right-4 bottom-[calc(16px+env(safe-area-inset-bottom,0px))] z-50 flex h-12 w-12 items-center justify-center rounded-full bg-chat text-white shadow-[0_4px_12px_rgba(11,27,63,0.2)] transition duration-200 hover:scale-105 hover:bg-chat-hover md:right-6 md:bottom-[calc(24px+env(safe-area-inset-bottom,0px))] md:h-14 md:w-14",
+          "floating-action fixed right-4 bottom-[calc(16px+env(safe-area-inset-bottom,0px))] z-50 flex h-12 w-12 items-center justify-center rounded-full bg-navy text-white shadow-[0_6px_18px_rgba(11,27,63,0.25)] transition duration-200 hover:scale-105 hover:bg-[#16294f] md:right-6 md:bottom-[calc(24px+env(safe-area-inset-bottom,0px))] md:h-14 md:w-14",
           open && "max-sm:hidden",
         )}
       >

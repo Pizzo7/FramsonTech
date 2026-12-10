@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 import { CtaButton } from "@/components/ui/CtaButton";
 import { Wordmark } from "./Wordmark";
 import { ServicesMenu } from "./ServicesMenu";
-import { MobileMenu } from "./MobileMenu";
+import { MobileMenu, type MenuOrigin } from "./MobileMenu";
 import { NavBar, navLinkClass } from "./NavBar";
 import { cvBuilderLink } from "./cvBuilderLink";
 
@@ -38,13 +38,14 @@ const useScrolled = () =>
  * Floating rounded navigation bar.
  * From 1024px: logo | links (Services has a dropdown) · "Start a Project".
  * The bar gets a little shorter once you scroll (not with reduced motion).
- * Below 1024px: logo and a round menu button that opens the bottom sheet (MobileMenu).
+ * Below 1024px: logo and a round menu button that opens the menu from the top (MobileMenu).
  */
 export function Header() {
   const pathname = usePathname();
   const hydrated = useHydrated();
   const scrolled = useScrolled();
   const [open, setOpen] = useState(false); // phone menu
+  const [origin, setOrigin] = useState<MenuOrigin>("top"); // the side it opens from
   const [servicesOpen, setServicesOpen] = useState(false); // desktop dropdown
   const [lastPath, setLastPath] = useState(pathname);
   /** The button that opened the phone menu, so focus can go back to it. */
@@ -68,10 +69,12 @@ export function Header() {
     (l) => (l.href !== "/work" || visibleProjects.length > 0) && (l.href !== "/pricing" || visibleProducts.length > 0),
   );
 
-  const openMenu = useCallback((opener: HTMLElement) => {
+  const openMenu = useCallback((from: MenuOrigin, opener: HTMLElement) => {
     openerRef.current = opener;
+    setOrigin(from);
     setOpen(true);
   }, []);
+  const openFromBottom = useCallback((opener: HTMLElement) => openMenu("bottom", opener), [openMenu]);
   const closeMenu = useCallback(() => {
     giveFocusBack.current = true;
     setOpen(false);
@@ -145,7 +148,7 @@ export function Header() {
           {/* Round menu button: three lines that turn into an X */}
           <button
             type="button"
-            onClick={(e) => (open ? closeMenu() : openMenu(e.currentTarget))}
+            onClick={(e) => (open ? closeMenu() : openMenu("top", e.currentTarget))}
             aria-haspopup="dialog"
             aria-expanded={open}
             aria-controls={open ? "mobile-menu" : undefined}
@@ -162,7 +165,15 @@ export function Header() {
         </div>
       </header>
 
-      <MobileMenu key={hydrated ? "client" : "server"} open={open} onOpen={openMenu} onClose={closeMenu} links={links} isActive={isActive} />
+      <MobileMenu
+        key={hydrated ? "client" : "server"}
+        open={open}
+        origin={origin}
+        onOpen={openFromBottom}
+        onClose={closeMenu}
+        links={links}
+        isActive={isActive}
+      />
     </>
   );
 }

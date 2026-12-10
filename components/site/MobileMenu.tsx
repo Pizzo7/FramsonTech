@@ -1,17 +1,16 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { AnimatePresence, motion, useDragControls, useReducedMotion, type PanInfo } from "motion/react";
-import { ArrowRight, ChevronDown, Menu, MessageCircle, Phone, X } from "lucide-react";
-import { services } from "@/config/services";
-import { contactInfo } from "@/config/contact";
+import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { CtaButton } from "@/components/ui/CtaButton";
-import { cvBuilderLink } from "./cvBuilderLink";
+import { MobileMenuContent, type NavLink } from "./MobileMenuContent";
 
-/** Drag the sheet down this far (px), or flick it, to close it. */
-const CLOSE_DISTANCE = 100;
+/** Which side the menu comes from: the header hamburger or the floating button. */
+export type MenuOrigin = "top" | "bottom";
+
+/** Swipe the menu back this far (px), or flick it, to close it. */
+const CLOSE_DISTANCE = 80;
 const CLOSE_VELOCITY = 400;
 
 /** Form fields that bring up the on-screen keyboard (or a picker). */
@@ -34,45 +33,48 @@ const useTyping = () =>
     () => false,
   );
 
-type NavLink = { label: string; href: string };
-
 /**
- * Phone and tablet menu (below 1024px): a floating "Menu" button at the bottom-left
- * and the bottom sheet it opens. The hamburger in the header opens the same sheet.
+ * Phone and tablet menu (below 1024px): the round floating button at the
+ * bottom-left, and the one menu panel. Opened from the header it slides down
+ * from the top; opened from the floating button it slides up as a bottom sheet.
+ * It always leaves the way it came.
  */
 export function MobileMenu({
   open,
+  origin,
   onOpen,
   onClose,
   links,
   isActive,
 }: {
   open: boolean;
+  origin: MenuOrigin;
+  /** The floating button was pressed. */
   onOpen: (opener: HTMLElement) => void;
   onClose: () => void;
   links: NavLink[];
   isActive: (href: string) => boolean;
 }) {
-  const reduce = !!useReducedMotion();
   const typing = useTyping();
-  const drag = useDragControls();
-  const sheetRef = useRef<HTMLDivElement>(null);
   const hidden = open || typing;
+  const panelRef = useRef<HTMLDivElement>(null);
 
   // While open: lock the page, hide the floating buttons, keep focus inside, Escape closes.
   useEffect(() => {
     if (!open) return;
     const root = document.documentElement;
-    const previous = [root.style.overflow, document.body.style.overflow];
+    const previous = [root.style.overflow, document.body.style.overflow, root.style.scrollbarGutter];
+    // Keep the scrollbar's space (where there is one) so the page does not jump sideways.
+    if (window.innerWidth > root.clientWidth) root.style.scrollbarGutter = "stable";
     root.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
     root.dataset.menuOpen = "true";
-    // Focus the sheet itself: screen readers announce it, and no button looks pre-selected.
-    sheetRef.current?.focus({ preventScroll: true });
+    // Focus the panel itself: screen readers announce it, and no button looks pre-selected.
+    panelRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") return onClose();
-      if (e.key !== "Tab" || !sheetRef.current) return;
-      const items = [...sheetRef.current.querySelectorAll<HTMLElement>("a[href], button")].filter((el) => el.getClientRects().length > 0);
+      if (e.key !== "Tab" || !panelRef.current) return;
+      const items = [...panelRef.current.querySelectorAll<HTMLElement>("a[href], button")].filter((el) => el.getClientRects().length > 0);
       const i = items.indexOf(document.activeElement as HTMLElement);
       const next = e.shiftKey ? (i <= 0 ? items.length - 1 : i - 1) : i === -1 || i === items.length - 1 ? 0 : i + 1;
       e.preventDefault();
@@ -81,27 +83,25 @@ export function MobileMenu({
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
-      [root.style.overflow, document.body.style.overflow] = previous;
+      [root.style.overflow, document.body.style.overflow, root.style.scrollbarGutter] = previous;
       delete root.dataset.menuOpen;
     };
   }, [open, onClose]);
 
-  function onDragEnd(_: unknown, info: PanInfo) {
-    if (info.offset.y > CLOSE_DISTANCE || (info.velocity.y > CLOSE_VELOCITY && info.offset.y > 20)) onClose();
-  }
-
   return (
     <>
       {/* `menu-fab` is also hidden while a popup is open (globals.css). */}
-      <button
+      <motion.button
         type="button"
         onClick={(e) => onOpen(e.currentTarget)}
+        whileTap={{ scale: 0.94 }}
+        aria-label="Open menu"
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? "mobile-menu" : undefined}
         data-menu-fab
         className={cn(
-          "menu-fab floating-action fixed bottom-[calc(16px+env(safe-area-inset-bottom,0px))] left-4 z-30 flex h-12 cursor-pointer items-center gap-2 rounded-full bg-navy px-[18px] text-[15px] font-semibold text-white shadow-[0_8px_20px_rgba(11,27,63,0.25)] duration-[180ms] ease-out lg:hidden",
+          "menu-fab floating-action fixed bottom-[calc(16px+env(safe-area-inset-bottom,0px))] left-4 z-30 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-navy text-white shadow-[0_6px_18px_rgba(11,27,63,0.25)] duration-180 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand lg:hidden",
           // Visibility is only delayed on the way out, so the button can take focus as soon as it returns.
           hidden
             ? "invisible translate-y-3 opacity-0 transition-[opacity,translate,visibility] motion-reduce:translate-y-0"
@@ -109,163 +109,111 @@ export function MobileMenu({
         )}
       >
         <Menu aria-hidden="true" className="h-5 w-5" />
-        Menu
-      </button>
+      </motion.button>
 
       <AnimatePresence>
         {open && (
           <motion.div
-            key="overlay"
+            key="backdrop"
             aria-hidden="true"
             data-overlay
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
+            transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="fixed inset-0 z-[60] touch-none bg-[#0B1B3F]/50 lg:hidden"
+            className="fixed inset-0 z-60 touch-none bg-navy/40 lg:hidden"
           />
         )}
         {open && (
-          <motion.div
-            key="sheet"
-            ref={sheetRef}
-            id="mobile-menu"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Main menu"
-            tabIndex={-1}
-            initial={reduce ? { opacity: 0 } : { y: "100%" }}
-            animate={reduce ? { opacity: 1 } : { y: 0 }}
-            exit={reduce ? { opacity: 0 } : { y: "100%" }}
-            transition={reduce ? { duration: 0.15 } : { type: "spring", duration: 0.28, bounce: 0.12 }}
-            drag="y"
-            dragControls={drag}
-            dragListener={false}
-            dragConstraints={{ top: 0, bottom: 0 }}
-            dragElastic={{ top: 0, bottom: 1 }}
-            onDragEnd={onDragEnd}
-            className="fixed inset-x-0 bottom-0 z-[60] flex max-h-[80dvh] w-full flex-col rounded-t-3xl outline-none border-t border-[#E2E8F0] bg-white shadow-[0_-12px_40px_rgba(11,27,63,0.18)] lg:hidden"
-          >
-            <div className="relative h-14 shrink-0">
-              {/* Only this strip starts a drag, so the list below can still scroll. */}
-              <div data-handle onPointerDown={(e) => drag.start(e)} className="absolute inset-0 flex cursor-grab touch-none justify-center pt-3">
-                <span aria-hidden="true" className="h-1 w-10 rounded-full bg-[#CBD5E1]" />
-              </div>
-              <button
-                type="button"
-                onClick={onClose}
-                className="absolute top-1.5 right-3 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-navy hover:bg-[#F4F8FF]"
-              >
-                <X aria-hidden="true" className="h-5 w-5" />
-                <span className="sr-only">Close</span>
-              </button>
-            </div>
-
-            <div data-sheet-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[calc(16px+env(safe-area-inset-bottom,0px))]">
-              <Links links={links} isActive={isActive} onNavigate={onClose} />
-              <CtaButton variant="full" className="mt-4" onClick={onClose} />
-              <div className="mt-3 flex justify-center gap-10">
-                <a
-                  href={contactInfo.whatsapp.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={onClose}
-                  className="flex min-h-11 items-center gap-2 text-[15px] font-semibold text-navy"
-                >
-                  <MessageCircle aria-hidden="true" className="h-4 w-4 text-[#1D4ED8]" />
-                  WhatsApp
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
-                <a
-                  href={contactInfo.phone.href}
-                  aria-label={`Call ${contactInfo.phone.display}`}
-                  onClick={onClose}
-                  className="flex min-h-11 items-center gap-2 text-[15px] font-semibold text-navy"
-                >
-                  <Phone aria-hidden="true" className="h-4 w-4 text-[#1D4ED8]" />
-                  Call
-                </a>
-              </div>
-            </div>
-          </motion.div>
+          // Keyed by side, so a panel that is leaving keeps going its own way.
+          <Panel key={origin} ref={panelRef} origin={origin} onClose={onClose}>
+            <MobileMenuContent links={links} isActive={isActive} onNavigate={onClose} />
+          </Panel>
         )}
       </AnimatePresence>
     </>
   );
 }
 
-/** The menu rows. "Services" opens in place to show the services and the CV Builder. */
-function Links({ links, isActive, onNavigate }: { links: NavLink[]; isActive: (href: string) => boolean; onNavigate: () => void }) {
-  const [expanded, setExpanded] = useState(false);
-  const row = (active: boolean) =>
-    cn(
-      "relative flex h-14 w-full items-center justify-between px-4 text-lg font-semibold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1D4ED8]",
-      active
-        ? "text-[#1D4ED8] before:absolute before:inset-y-3 before:left-0 before:w-[3px] before:rounded-full before:bg-[#1D4ED8] before:content-['']"
-        : "text-navy",
-    );
-  const sub =
-    "flex min-h-12 items-center gap-3 rounded-xl px-4 py-1.5 text-[15px] font-semibold text-navy hover:bg-[#F4F8FF] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1D4ED8]";
+/** The sliding panel. Drag its handle (or the strip with the Close button) back to close it. */
+function Panel({
+  ref,
+  origin,
+  onClose,
+  children,
+}: {
+  ref: React.Ref<HTMLDivElement>;
+  origin: MenuOrigin;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
+  const reduce = !!useReducedMotion();
+  const drag = useDragControls();
+  const top = origin === "top";
+  /** -1 leaves upwards, +1 leaves downwards. */
+  const away = top ? -1 : 1;
+  const offScreen = reduce ? { opacity: 0 } : { y: top ? "-100%" : "100%" };
+
+  function onDragEnd(_: unknown, info: PanInfo) {
+    const distance = info.offset.y * away;
+    if (distance > CLOSE_DISTANCE || (info.velocity.y * away > CLOSE_VELOCITY && distance > 20)) onClose();
+  }
+
+  const startDrag = (e: React.PointerEvent) => drag.start(e);
+  const handle = <span aria-hidden="true" className="h-1 w-10 rounded-full bg-[#CBD5E1]" />;
 
   return (
-    <nav aria-label="Mobile">
-      <ul className="divide-y divide-[#E2E8F0]">
-        {links.map((item) => {
-          const active = isActive(item.href);
-          if (item.href !== "/services") {
-            return (
-              <li key={item.href}>
-                <Link href={item.href} onClick={onNavigate} aria-current={active ? "page" : undefined} className={row(active)}>
-                  {item.label}
-                  <ArrowRight aria-hidden="true" className="h-5 w-5 opacity-50" />
-                </Link>
-              </li>
-            );
-          }
-          return (
-            <li key={item.href}>
-              <button
-                type="button"
-                aria-expanded={expanded}
-                aria-controls="mobile-services"
-                aria-current={active ? "page" : undefined}
-                onClick={() => setExpanded((v) => !v)}
-                className={cn(row(active), "cursor-pointer")}
-              >
-                {item.label}
-                <ChevronDown
-                  aria-hidden="true"
-                  className={cn("h-5 w-5 opacity-50 transition-transform duration-200 motion-reduce:transition-none", expanded && "rotate-180")}
-                />
-              </button>
-              {expanded && (
-                <ul id="mobile-services" className="pb-2">
-                  {services.map((s) => (
-                    <li key={s.id}>
-                      <Link href={s.href} onClick={onNavigate} className={sub}>
-                        {s.name}
-                      </Link>
-                    </li>
-                  ))}
-                  <li aria-hidden="true" className="mx-4 my-1.5 h-px bg-[#E2E8F0]" />
-                  <li>
-                    <Link href={cvBuilderLink.href} onClick={onNavigate} className={sub}>
-                      {cvBuilderLink.label}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/services" onClick={onNavigate} className={cn(sub, "gap-1.5 text-[#1D4ED8]")}>
-                      View all services
-                      <ArrowRight aria-hidden="true" className="h-4 w-4" />
-                    </Link>
-                  </li>
-                </ul>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <motion.div
+      ref={ref}
+      id="mobile-menu"
+      data-origin={origin}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Main menu"
+      tabIndex={-1}
+      initial={offScreen}
+      animate={reduce ? { opacity: 1 } : { y: 0 }}
+      exit={offScreen}
+      transition={{ duration: reduce ? 0.15 : 0.25, ease: "easeOut" }}
+      drag="y"
+      dragControls={drag}
+      dragListener={false}
+      dragConstraints={{ top: 0, bottom: 0 }}
+      dragElastic={top ? { top: 1, bottom: 0 } : { top: 0, bottom: 1 }}
+      onDragEnd={onDragEnd}
+      className={cn(
+        "fixed inset-x-0 z-60 flex max-h-[85dvh] w-full flex-col border-line bg-white outline-none lg:hidden",
+        top
+          ? "top-0 rounded-b-3xl border-b pt-[env(safe-area-inset-top,0px)] shadow-[0_12px_40px_rgba(11,27,63,0.18)]"
+          : "bottom-0 rounded-t-3xl border-t pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-12px_40px_rgba(11,27,63,0.18)]",
+      )}
+    >
+      {/* Only the strips start a drag, so the list in between can still scroll. */}
+      <div className="relative h-14 shrink-0">
+        <div data-drag-strip onPointerDown={startDrag} className="absolute inset-0 flex cursor-grab touch-none justify-center pt-3">
+          {!top && handle}
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute top-1.5 right-3 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-navy hover:bg-surface"
+        >
+          <X aria-hidden="true" className="h-5 w-5" />
+          <span className="sr-only">Close</span>
+        </button>
+      </div>
+
+      <div data-sheet-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-4">
+        {children}
+      </div>
+
+      {/* The top panel is pushed back up, so its handle is on the bottom edge. */}
+      {top && (
+        <div data-handle onPointerDown={startDrag} className="flex h-7 shrink-0 cursor-grab touch-none items-center justify-center">
+          {handle}
+        </div>
+      )}
+    </motion.div>
   );
 }
