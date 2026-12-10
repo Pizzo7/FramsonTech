@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Check, Code, FileText, Globe, LifeBuoy, MessageCircle, Smartphone, Wifi } from "lucide-react";
+import { ArrowRight, Check, Code, FileText, Globe, LifeBuoy, MessageCircle, Smartphone, Wifi, Workflow } from "lucide-react";
 import { about, filled } from "@/config/about";
 import { contactInfo } from "@/config/contact";
 import { services, type ServiceId } from "@/config/services";
@@ -20,6 +20,7 @@ export const metadata: Metadata = {
 const ICONS: Record<ServiceId, typeof Globe> = {
   websites: Globe,
   "web-apps": Code,
+  "ai-automation": Workflow,
   "mobile-apps": Smartphone,
   networking: Wifi,
   "it-support": LifeBuoy,

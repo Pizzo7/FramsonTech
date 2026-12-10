@@ -88,6 +88,7 @@ export const assistant = {
         "website", "web app", "software", "saas", "mobile", "app", "android", "ios",
         "network", "networking", "wifi", "wi-fi", "lan", "router", "infrastructure",
         "it support", "support", "repair", "computer",
+        "automation", "automate", "ai", "workflow", "paperwork",
       ],
       text: `We offer:\n${serviceList.map((s) => `• ${s.name}`).join("\n")}`,
       actions: [{ type: "link", label: "See our services", href: "/services" }],

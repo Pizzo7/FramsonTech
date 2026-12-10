@@ -3,6 +3,7 @@ import type { SVGProps } from "react";
 export type IconKey =
   | "web"
   | "software"
+  | "automation"
   | "mobile"
   | "network"
   | "support"
@@ -34,6 +35,13 @@ const paths: Record<IconKey, React.ReactNode> = {
     </>
   ),
   software: <path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14" />,
+  automation: (
+    <>
+      <rect x="3" y="3" width="8" height="8" rx="2" />
+      <path d="M7 11v4a2 2 0 0 0 2 2h4" />
+      <rect x="13" y="13" width="8" height="8" rx="2" />
+    </>
+  ),
   mobile: (
     <>
       <rect x="7" y="2.5" width="10" height="19" rx="2.5" />

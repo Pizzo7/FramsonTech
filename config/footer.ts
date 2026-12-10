@@ -4,6 +4,7 @@
  */
 import { visibleProducts } from "@/content/business";
 import { visibleProjects } from "@/data/projects";
+import { services } from "@/config/services";
 
 export type FooterLink = { label: string; href: string; show?: boolean };
 
@@ -12,11 +13,8 @@ export const footerColumns: { heading: string; links: FooterLink[] }[] = [
   {
     heading: "Services",
     links: [
-      { label: "Websites & Online Stores", href: "/services#websites" },
-      { label: "Web Apps & Custom Software", href: "/services#web-apps" },
-      { label: "Mobile Apps", href: "/services#mobile-apps" },
-      { label: "Networking & Wi-Fi", href: "/services#networking" },
-      { label: "IT Support", href: "/services#it-support" },
+      // The services, in the same order as config/services.ts.
+      ...services.map((s) => ({ label: s.menuLabel ?? s.name, href: s.href })),
       { label: "CV Builder", href: "/cv-builder" },
     ],
   },

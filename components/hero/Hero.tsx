@@ -21,7 +21,7 @@ export function Hero() {
             className="fade-up mt-6 max-w-lg text-lg leading-relaxed text-pretty text-muted"
             style={{ ["--d" as string]: "120ms" }}
           >
-            From modern websites to business systems, mobile apps, networking and IT support, we turn your ideas
+            From modern websites to business systems, automation, mobile apps, networking and IT support, we turn your ideas
             into digital solutions.
           </p>
           <div className="fade-up mt-9" style={{ ["--d" as string]: "220ms" }}>

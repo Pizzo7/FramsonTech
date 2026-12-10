@@ -15,6 +15,7 @@ export type ServiceSlug = ServiceId;
 export type IconName =
   | "web"
   | "software"
+  | "automation"
   | "mobile"
   | "network"
   | "support"
@@ -49,16 +50,17 @@ export const business = {
 
 export const home = {
   headline: "We Build Software That Moves Your Business Forward.",
-  text: "From modern websites to business systems, mobile apps, networking and IT support, we turn your ideas into digital solutions.",
+  text: "From modern websites to business systems, automation, mobile apps, networking and IT support, we turn your ideas into digital solutions.",
   /** Hero buttons (also used by the "Have a project in mind?" banner). */
   primaryCta: { label: "Let's Build Together", href: "/contact" },
   secondaryCta: { label: "Build your CV", href: "/cv-builder" },
 };
 
-/** The five services, from config/services.ts (the one place names are written). */
+/** The six services, from config/services.ts (the one place names are written). */
 export const services = serviceList.map((s) => ({
   slug: s.id,
   tabLabel: s.tabLabel,
+  ctaLabel: s.ctaLabel ?? "Discuss your project",
   icon: s.siteIcon,
   title: s.name,
   shortTitle: s.name,

@@ -18,7 +18,7 @@ import { ScrollVideo } from "@/components/ui/ScrollVideo";
  */
 export function ServiceImageCards() {
   return (
-    <ul className="mt-10 hidden items-stretch gap-6 md:grid md:grid-cols-2 lg:gap-8">
+    <ul className="mt-10 hidden items-stretch gap-6 md:grid md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
       {serviceCards.map((item, i) => {
         const wide = i === serviceCards.length - 1 && serviceCards.length % 2 === 1;
         return (
@@ -31,7 +31,7 @@ export function ServiceImageCards() {
                   <div className="relative aspect-[16/10] w-full overflow-hidden">
                     <ScrollVideo
                       fill
-                      sizes={wide ? "(min-width: 768px) 55vw, 100vw" : "(min-width: 768px) 50vw, 100vw"}
+                      sizes={wide ? "(min-width: 768px) 55vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"}
                       src={item.video.src}
                       poster={item.video.poster}
                       label={item.video.label}

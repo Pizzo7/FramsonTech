@@ -1,7 +1,7 @@
 import type { IconName } from "@/content/business";
 
 /**
- * The five services — the ONE place for their names, descriptions and media.
+ * The six services — the ONE place for their names, descriptions and media.
  * Everything on the site (home cards, Services page, footer, contact form,
  * page descriptions) reads from here, so a name is written once.
  *
@@ -11,8 +11,8 @@ import type { IconName } from "@/content/business";
  * The CV Builder is not a service card. It is its own page, linked from the
  * footer and the home page.
  */
-export type ServiceId = "websites" | "web-apps" | "mobile-apps" | "networking" | "it-support";
-export type ServiceIcon = "monitor" | "code-2" | "smartphone" | "network" | "wrench";
+export type ServiceId = "websites" | "web-apps" | "ai-automation" | "mobile-apps" | "networking" | "it-support";
+export type ServiceIcon = "monitor" | "code-2" | "bot" | "smartphone" | "network" | "wrench";
 
 export type Service = {
   id: ServiceId;
@@ -22,6 +22,10 @@ export type Service = {
   name: string;
   /** Short name for the tabs on the Services page. */
   tabLabel: string;
+  /** Name in the header's Services menu and the footer, if shorter than `name`. */
+  menuLabel?: string;
+  /** Services page button, if not the usual "Discuss your project". */
+  ctaLabel?: string;
   /** One short line, shown in the header's Services menu. */
   short: string;
   /** Lucide icon name, shown in the header's Services menu. */
@@ -96,6 +100,38 @@ export const services: Service[] = [
     },
   },
   {
+    id: "ai-automation",
+    aliases: ["automation", "ai"],
+    name: "AI & Business Automation",
+    tabLabel: "AI & automation",
+    menuLabel: "AI & Automation",
+    ctaLabel: "Talk to us about automation",
+    short: "Repeated, manual work turned into simple automated systems.",
+    icon: "bot",
+    href: "/services#ai-automation",
+    siteIcon: "automation",
+    summary:
+      "We find the work your team repeats every day and turn it into a simple automated system. Paper and manual processes become digital, so your team spends less time on admin.",
+    items: [
+      "Turn paper forms, receipts and records into digital ones",
+      "Automate repeated tasks like data entry, reminders and reports",
+      "Connect the tools you already use, like WhatsApp, email and spreadsheets",
+      "AI assistants that help answer customer questions and sort requests",
+      "Custom dashboards that show your numbers in one place",
+    ],
+    video: "/services/ai-automation.mp4",
+    poster: "/services/ai-automation.jpg",
+    videoLabel: "AI and business automation preview",
+    card: {
+      summary: "We find the work your team repeats every day and turn it into a simple automated system.",
+      points: [
+        "Turn paper and manual processes into digital ones",
+        "Automate repeated tasks, reminders and reports",
+        "AI assistants for data entry and customer replies",
+      ],
+    },
+  },
+  {
     id: "mobile-apps",
     aliases: ["mobile"],
     name: "Mobile Apps",
@@ -159,4 +195,5 @@ export const findService = (idOrAlias: string) =>
   services.find((s) => s.id === idOrAlias || s.aliases.includes(idOrAlias));
 
 /** Plain list of names, for page descriptions. */
-export const serviceNamesSentence = "Websites and online stores, web apps and custom software, mobile apps, networking and Wi-Fi, and IT support";
+export const serviceNamesSentence =
+  "Websites and online stores, web apps and custom software, AI and business automation, mobile apps, networking and Wi-Fi, and IT support";

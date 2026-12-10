@@ -74,7 +74,7 @@ export default function ServicesPage() {
                     ))}
                   </ul>
                   <ButtonLink href={`/contact?service=${s.slug}`} className="mt-8">
-                    Discuss your project
+                    {s.ctaLabel}
                     <Icon name="arrow" className="h-4 w-4" />
                   </ButtonLink>
                 </Reveal>

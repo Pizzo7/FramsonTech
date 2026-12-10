@@ -74,7 +74,7 @@ export function MobileMenuContent({
                     {services.map((s) => (
                       <li key={s.id}>
                         <Link href={s.href} onClick={onNavigate} className={sub}>
-                          {s.name}
+                          {s.menuLabel ?? s.name}
                         </Link>
                       </li>
                     ))}

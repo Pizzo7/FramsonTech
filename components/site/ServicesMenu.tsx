@@ -203,7 +203,7 @@ export function ServicesMenu({ open, setOpen, active }: { open: boolean; setOpen
               <div ref={menu} id={menuId} role="menu" aria-label="Services" onKeyDown={onMenuKey}>
                 {services.map((s) => (
                   <Link key={s.id} href={s.href} role="menuitem" tabIndex={-1} onClick={close} className={rowClass}>
-                    <span className={nameClass}>{s.name}</span>
+                    <span className={nameClass}>{s.menuLabel ?? s.name}</span>
                   </Link>
                 ))}
                 {divider}
