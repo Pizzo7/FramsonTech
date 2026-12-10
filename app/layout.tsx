@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { business, home } from "@/content/business";
 import { serviceNamesSentence } from "@/config/services";
-import { founders, shown } from "@/config/founders";
+import { founders, shown } from "@/config/team";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { MotionProvider } from "@/components/motion/MotionProvider";

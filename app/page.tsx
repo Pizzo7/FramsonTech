@@ -78,7 +78,7 @@ export default function HomePage() {
       {/* DATA BUNDLE STORE PROMO (config/bundle-promo.ts) */}
       <BundlePromo />
 
-      {/* Who started Framson, linking to the About page (config/founders.ts) */}
+      {/* Who started Framson, linking to the About page (config/team.ts) */}
       <FoundedLine />
 
       <ContactCta />

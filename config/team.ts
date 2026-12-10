@@ -1,5 +1,5 @@
 /**
- * The founders — the ONE place for their names, titles, photos and links.
+ * The founders (config/team.ts) — the ONE place for their names, titles, photos and links.
  * Used by the About page ("Meet the founders"), the line on the home page and
  * the Organization data for search engines (app/layout.tsx).
  *
@@ -11,12 +11,14 @@
  */
 export type Founder = {
   name: string;
-  /** Name shown on the card. */
+  /** Short name shown on the card. */
   displayName: string;
   title: string;
+  /** Optional short focus line under the title, e.g. an industry. "" hides it. */
+  tagline: string;
   photo: string | null;
   photoAlt: string;
-  /** One short line, at most 8 words. */
+  /** The description shown on the card. "" or "SET ME" hides it. */
   line: string;
   /** Optional quote in the founder's own words. Leave "" to hide it. Never write one for them. */
   quote: string;
@@ -27,8 +29,9 @@ export type Founder = {
 export const founders: Founder[] = [
   {
     name: "Dzineli Sampson Wovenu",
-    displayName: "Dzineli Sampson Wovenu",
+    displayName: "Sampson",
     title: "Co-Founder & Software Engineer",
+    tagline: "",
     photo: "/founders/sam.jpeg",
     photoAlt: "Dzineli Sampson Wovenu, co-founder of Framson Technologies",
     line: "Builds websites, apps and custom software.",
@@ -36,12 +39,14 @@ export const founders: Founder[] = [
     linkedin: null,
   },
   {
-    name: "Gemegah Franklin",
-    displayName: "Gemegah Franklin",
+    // CONFIRM with Franklin: "Estimator" in his background, and the name order.
+    name: "Franklin Gemegah",
+    displayName: "Franklin",
     title: "Co-Founder",
+    tagline: "Real Estate and Construction Technology",
     photo: null,
-    photoAlt: "Gemegah Franklin, co-founder of Framson Technologies",
-    line: "SET ME",
+    photoAlt: "Franklin Gemegah, co-founder of Framson Technologies",
+    line: "Passionate about entrepreneurship, innovation and continuous learning, with a strong interest in business development.",
     quote: "",
     linkedin: null,
   },

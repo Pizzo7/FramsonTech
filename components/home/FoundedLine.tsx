@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { founderNames } from "@/config/founders";
+import { founderNames } from "@/config/team";
 import { contactInfo } from "@/config/contact";
 
 /** One line above the final call to action, linking to the founders on the About page. */
