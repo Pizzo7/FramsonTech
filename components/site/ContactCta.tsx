@@ -8,17 +8,24 @@ import { isOfferOn } from "@/config/offers";
  * own block and does not run into the footer.
  * Promises a reply time only when "sameDayReply" is on in config/offers.ts.
  */
-export function ContactCta() {
+export function ContactCta({
+  heading = "Tell us what you need.",
+  text = "Send a message and we will reply with the next steps.",
+}: {
+  heading?: string;
+  text?: string;
+}) {
   const sameDay = isOfferOn("sameDayReply");
   return (
     <section aria-labelledby="cta-title" className="bg-[#F4F8FF] py-10 lg:py-16">
       <div className="mx-auto w-full max-w-[1100px] px-5 md:px-8">
         <div className="rounded-3xl bg-[#0B1B3F] px-6 py-8 text-center text-white sm:px-10 lg:px-14 lg:py-14">
           <h2 id="cta-title" className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-            Tell us what you need.
+            {heading}
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-lg text-[#CBD5E1]">
-            Send a message and we will reply with the next steps.{sameDay ? " We reply the same day." : ""}
+            {text}
+            {sameDay ? " We reply the same day." : ""}
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <a
