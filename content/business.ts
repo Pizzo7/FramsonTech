@@ -79,7 +79,11 @@ export const serviceCards = serviceList.map((s) => ({
   video: { src: s.video, poster: s.poster, label: s.videoLabel },
 }));
 
-/** Demo of the CV Builder flow (home promo + CV Builder page). */
+/**
+ * Demo of the CV Builder flow (home promo + CV Builder page).
+ * Media in public/ is cached for a year: to change a video or poster, give the
+ * new file a NEW name and update it here (see next.config.ts).
+ */
 export const cvDemo = {
   title: "How the CV Builder works",
   description:

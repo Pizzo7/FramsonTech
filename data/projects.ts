@@ -11,6 +11,10 @@
  * - Thumbnails are 16:9. `thumbFit`/`thumbPosition` control cropping on the cards:
  *   "cover" fills the frame (default), "contain" shows the whole picture on navy.
  *   `thumbPosition` is a CSS object-position, e.g. "left top" keeps a sidebar and header visible.
+ * - Videos and posters in public/projects/ are cached by browsers for a year and
+ *   never checked again (see headers() in next.config.ts). To CHANGE one, save it
+ *   under a NEW name (e.g. xpeng-ghana-v2.mp4) and update `poster`/`video` here.
+ *   Overwriting a file with the same name means visitors keep the old one.
  */
 export type Project = {
   /** Used for keys; short, lowercase, with dashes. */

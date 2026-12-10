@@ -43,7 +43,7 @@ export type Service = {
    * cards (phone stack and desktop grid) and on the Services page.
    *
    * These files are cached by browsers for a year and never checked again
-   * (see headers() in next.config.ts). So to REPLACE a video or poster, give
+   * (see headers() in next.config.ts), like everything in public/. So to REPLACE a video or poster, give
    * the new file a NEW name (for example websites-v2.mp4) and change it here.
    * Overwriting a file with the same name means visitors keep the old one.
    */
