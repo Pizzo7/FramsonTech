@@ -26,10 +26,12 @@ const ICONS: Record<ServiceId, typeof Globe> = {
   "it-support": LifeBuoy,
 };
 
-const container = "mx-auto w-full max-w-[1100px] px-5 md:px-8";
+/** The same container as the rest of the site. */
+const container = "mx-auto w-full max-w-[1180px] px-5 md:px-8";
 /** 40px between sections on phones, 64px on desktop. */
 const section = "mt-10 lg:mt-16";
-const h2 = "text-[26px] leading-tight font-bold text-[#0B1B3F] sm:text-3xl";
+/** Section headings: 28px on phones, 36px / 44px from 768px. */
+const h2 = "text-[28px] leading-[1.2] font-bold text-[#0B1B3F] md:text-[36px] md:leading-[44px]";
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]";
 const button = cn(
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] border px-6 font-semibold transition-colors duration-150 motion-reduce:transition-none",
@@ -61,8 +63,8 @@ export default function AboutPage() {
           <h1 id="about-title" className="mx-auto max-w-[760px] text-[30px] leading-[1.15] font-bold tracking-tight text-balance text-[#0B1B3F] md:text-[40px]">
             {about.heading}
           </h1>
-          {filled(about.intro) && <p className="mx-auto mt-4 max-w-[640px] text-lg leading-relaxed text-pretty text-[#475569]">{about.intro}</p>}
-          <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+          {filled(about.intro) && <p className="mx-auto mt-5 max-w-[760px] text-[18px] leading-[1.6] text-pretty text-[#475569] md:text-[20px]">{about.intro}</p>}
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link href="/contact" className={cn(button, "border-[#0B1B3F] bg-[#0B1B3F] text-white hover:border-[#16294f] hover:bg-[#16294f]")}>
               Start a Project
               <ArrowRight aria-hidden="true" className="h-4 w-4" />
@@ -76,35 +78,40 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* 2. Who we are: two columns with a team photo, one centred column without */}
+      {/* 2. Who we are: text on the left (58%), a soft panel with the checklist on the right (42%).
+          Phones: text first, then the panel. */}
       {paragraphs.length > 0 && (
         <section aria-labelledby="who-title" className={section}>
-          <div className={cn(container, photo && "grid gap-8 lg:grid-cols-2 lg:items-stretch lg:gap-12")}>
-            <Reveal duration={0.3} className={cn(!photo && "mx-auto max-w-[760px]")}>
-              <h2 id="who-title" className={h2}>
+          <div className={cn(container, (principles.length > 0 || photo) && "grid gap-8 lg:grid-cols-[58fr_42fr] lg:items-start lg:gap-12")}>
+            <Reveal duration={0.3}>
+              <h2 id="who-title" className="text-[30px] leading-[1.2] font-bold text-[#0B1B3F] lg:text-[40px] lg:leading-[48px]">
                 {who.heading}
               </h2>
-              {paragraphs.map((p) => (
-                <p key={p} className="mt-4 text-[17px] leading-[1.7] text-[#475569]">
-                  {p}
-                </p>
-              ))}
-              {principles.length > 0 && (
-                <ul className="mt-6 space-y-3">
-                  {principles.map((p) => (
-                    <li key={p} className="flex items-start gap-3 font-medium text-[#0B1B3F]">
-                      <Check aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-[#1D4ED8]" strokeWidth={2.5} />
-                      {p}
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <div className="mt-5 space-y-5">
+                {paragraphs.map((p) => (
+                  <p key={p} className="text-[18px] leading-[1.7] text-[#475569] lg:text-[19px] lg:leading-[1.75]">
+                    {p}
+                  </p>
+                ))}
+              </div>
             </Reveal>
-            {photo && (
-              <Reveal duration={0.3} delay={0.08} className="h-full">
-                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[20px] border border-[#E2E8F0] bg-[#0B1B3F] lg:aspect-auto lg:h-full lg:min-h-80">
-                  <Image src={photo} alt="The Framson Technologies team" fill sizes="(min-width: 1024px) 520px, 100vw" className="object-cover" />
-                </div>
+            {(principles.length > 0 || photo) && (
+              <Reveal duration={0.3} delay={0.08} className="space-y-6 lg:mt-2">
+                {principles.length > 0 && (
+                  <ul className="space-y-4 rounded-[24px] border border-[#E2E8F0] bg-[#F4F8FF] p-8">
+                    {principles.map((p) => (
+                      <li key={p} className="flex items-start gap-3 text-[18px] leading-[1.5] font-semibold text-[#0B1B3F]">
+                        <Check aria-hidden="true" className="mt-0.5 h-[22px] w-[22px] shrink-0 text-[#1D4ED8]" strokeWidth={2.5} />
+                        {p}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {photo && (
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[24px] border border-[#E2E8F0] bg-[#0B1B3F]">
+                    <Image src={photo} alt="The Framson Technologies team" fill sizes="(min-width: 1024px) 460px, 100vw" className="object-cover" />
+                  </div>
+                )}
               </Reveal>
             )}
           </div>
@@ -112,7 +119,7 @@ export default function AboutPage() {
       )}
 
       {/* 3. Meet the founders (config/founders.ts) */}
-      <Founders className={section} headingClass={h2} />
+      <Founders className={section} headingClass={h2} containerClass={container} />
 
       {/* 4. What we do */}
       <section aria-labelledby="what-title" className={section}>
@@ -129,9 +136,9 @@ export default function AboutPage() {
                       <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F4F8FF] text-[#1D4ED8]">
                         <Icon aria-hidden="true" className="h-6 w-6" />
                       </span>
-                      <h3 className="mt-4 text-lg leading-snug font-bold text-[#0B1B3F]">{name}</h3>
-                      <p className="mt-2 leading-relaxed text-[#475569]">{text}</p>
-                      <span className="mt-auto flex items-center gap-1.5 pt-4 font-semibold text-[#1D4ED8]">
+                      <h3 className="mt-4 text-[20px] leading-[1.3] font-bold text-[#0B1B3F]">{name}</h3>
+                      <p className="mt-2 text-[17px] leading-[1.6] text-[#475569]">{text}</p>
+                      <span className="mt-auto flex items-center gap-1.5 pt-4 text-[17px] font-semibold text-[#1D4ED8]">
                         Learn more<span className="sr-only"> about {name}</span>
                         <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" />
                       </span>
@@ -162,14 +169,14 @@ export default function AboutPage() {
                             src={p.poster}
                             alt={`${p.name} screens`}
                             fill
-                            sizes="(min-width: 1024px) 340px, (min-width: 640px) 50vw, 100vw"
+                            sizes="(min-width: 1024px) 372px, (min-width: 640px) 50vw, 100vw"
                             className="object-cover"
                             style={{ objectPosition: p.thumbPosition ?? "center top" }}
                           />
                         </div>
                         <div className="p-5">
-                          <h3 className="text-lg font-bold text-[#0B1B3F]">{p.name}</h3>
-                          {isFilled(p.description) && <p className="mt-1 line-clamp-2 text-[15px] leading-normal text-[#475569]">{p.description}</p>}
+                          <h3 className="text-[20px] leading-[1.3] font-bold text-[#0B1B3F]">{p.name}</h3>
+                          {isFilled(p.description) && <p className="mt-1.5 line-clamp-2 text-[17px] leading-[1.55] text-[#475569]">{p.description}</p>}
                         </div>
                       </div>
                     </Link>
@@ -178,7 +185,7 @@ export default function AboutPage() {
               ))}
             </ul>
             <p className="mt-6 text-center">
-              <Link href="/work" className={cn("inline-flex min-h-11 items-center gap-1.5 rounded-sm font-semibold text-[#1D4ED8] underline-offset-4 hover:underline", focus)}>
+              <Link href="/work" className={cn("inline-flex min-h-11 items-center gap-1.5 rounded-sm text-[17px] font-semibold text-[#1D4ED8] underline-offset-4 hover:underline", focus)}>
                 See all work
                 <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </Link>
