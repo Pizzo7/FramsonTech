@@ -4,69 +4,66 @@ import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/motion/Reveal";
 import { sideFor } from "@/components/motion/reveal-side";
-import { cn } from "@/lib/cn";
 import { ScrollVideo } from "@/components/ui/ScrollVideo";
 
 /**
  * Home "Our Services" grid, from 768px up (phones get <ServiceStack /> instead).
  * Cards lift and tilt on hover and slide in from alternating sides.
- * The fifth card spans the full width with the video on the left.
  *
  * Every media box is the same: 16:10, full width, video covers it, navy behind.
- * Rows stretch (items-stretch) and the text area grows (flex-1), so cards in a
- * row end at the same height and their titles line up.
+ *
+ * Rows line up across cards with CSS subgrid: the list defines the rows, and
+ * each card spans 5 of them (video / title / description / bullets / link).
+ * A two-line title in one card moves the descriptions of the whole row down
+ * together, and the "Learn more" links sit on one line. Every wrapper between
+ * the list and the card's content passes the rows through (SUB).
+ * Without subgrid support, titles get a two-line minimum height instead
+ * (.svc-title in globals.css).
  */
+const SUB = "row-span-5 grid grid-rows-subgrid gap-0";
+
 export function ServiceImageCards() {
   return (
-    <ul className="mt-10 hidden items-stretch gap-6 md:grid md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
-      {serviceCards.map((item, i) => {
-        const wide = i === serviceCards.length - 1 && serviceCards.length % 2 === 1;
-        return (
-          <li key={item.slug} className={cn(wide && "md:col-span-2")}>
-            <Reveal from={sideFor(i)} delay={(i % 2) * 0.08} className="h-full">
-              <Card className={cn("group flex h-full flex-col overflow-hidden", wide && "md:grid md:grid-cols-[1.15fr_1fr]")}>
-                {/* 16:10 video box. On the wide card the box sits in the left column,
-                    centred on navy if the text column is taller. */}
-                <div className={cn("shrink-0 bg-navy", wide && "md:flex md:h-full md:items-center")}>
-                  <div className="relative aspect-[16/10] w-full overflow-hidden">
-                    <ScrollVideo
-                      fill
-                      sizes={wide ? "(min-width: 768px) 55vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"}
-                      src={item.video.src}
-                      poster={item.video.poster}
-                      label={item.video.label}
-                      videoClassName="transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                    />
-                  </div>
-                </div>
-                <div className="flex flex-1 flex-col p-5 md:p-7">
-                  <h3 className="text-xl leading-snug font-bold tracking-tight text-navy sm:text-[1.35rem]">{item.title}</h3>
-                  <p className="mt-3 leading-relaxed text-muted">{item.summary}</p>
-                  <ul className="mt-5 space-y-2.5">
-                    {item.points.map((p) => (
-                      <li key={p} className="flex items-start gap-3 leading-6 text-navy">
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-tint text-brand">
-                          <Icon name="check" className="h-3.5 w-3.5" />
-                        </span>
-                        <span>{p}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-auto pt-6">
-                    <Link
-                      href={`/services#${item.slug}`}
-                      className="inline-flex items-center gap-1.5 rounded-[4px] font-semibold text-brand hover:text-brand-hover"
-                    >
-                      Learn more<span className="sr-only"> about {item.title}</span>
-                      <Icon name="arrow" className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                    </Link>
-                  </div>
-                </div>
-              </Card>
-            </Reveal>
-          </li>
-        );
-      })}
+    <ul className="mt-10 hidden gap-6 md:grid md:grid-cols-2 lg:grid-cols-3">
+      {serviceCards.map((item, i) => (
+        <li key={item.slug} className={SUB}>
+          <Reveal from={sideFor(i)} delay={(i % 3) * 0.06} className={SUB}>
+            <Card outerClassName={SUB} className={`group overflow-hidden ${SUB}`}>
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-navy">
+                <ScrollVideo
+                  fill
+                  sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                  src={item.video.src}
+                  poster={item.video.poster}
+                  label={item.video.label}
+                  videoClassName="transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                />
+              </div>
+              <h3 className="svc-title mb-2 px-6 pt-6 text-[22px] leading-7 font-bold tracking-tight text-navy">{item.title}</h3>
+              <p className="mb-4 line-clamp-3 px-6 text-base leading-6 text-muted">{item.summary}</p>
+              <ul className="flex flex-col gap-2 px-6">
+                {item.points.map((p) => (
+                  <li key={p} className="flex items-center gap-2.5 text-[15px] leading-[22px] text-navy">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-tint text-brand">
+                      <Icon name="check" className="h-3 w-3" />
+                    </span>
+                    <span>{p}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mx-6 mt-5 mb-6 border-t border-[#E2E8F0] pt-4">
+                <Link
+                  href={`/services#${item.slug}`}
+                  className="inline-flex items-center gap-1.5 rounded-[4px] font-semibold text-brand hover:text-brand-hover"
+                >
+                  Learn more<span className="sr-only"> about {item.title}</span>
+                  <Icon name="arrow" className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                </Link>
+              </div>
+            </Card>
+          </Reveal>
+        </li>
+      ))}
     </ul>
   );
 }

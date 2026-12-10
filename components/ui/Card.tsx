@@ -10,10 +10,13 @@ import { cn } from "@/lib/cn";
 export function Card({
   children,
   className,
+  outerClassName,
   strength = 6,
 }: {
   children: React.ReactNode;
   className?: string;
+  /** Classes for the outer wrapper (e.g. to pass a subgrid through). */
+  outerClassName?: string;
   /** Maximum tilt in degrees. */
   strength?: number;
 }) {
@@ -37,7 +40,7 @@ export function Card({
   }
 
   return (
-    <div className="h-full [perspective:1000px]">
+    <div className={cn("h-full [perspective:1000px]", outerClassName)}>
       <motion.div
         onPointerMove={onPointerMove}
         onPointerLeave={reset}

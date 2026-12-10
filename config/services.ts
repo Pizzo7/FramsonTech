@@ -125,9 +125,9 @@ export const services: Service[] = [
     card: {
       summary: "We find the work your team repeats every day and turn it into a simple automated system.",
       points: [
-        "Turn paper and manual processes into digital ones",
-        "Automate repeated tasks, reminders and reports",
-        "AI assistants for data entry and customer replies",
+        "Paper and manual work to digital",
+        "Automated tasks, reminders, reports",
+        "AI for data entry and replies",
       ],
     },
   },
