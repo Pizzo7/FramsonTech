@@ -26,20 +26,30 @@ export const contactInfo = {
 
 export const contactPage = {
   heading: "Tell us what you need",
-  text: "Send a message and we will reply on WhatsApp.",
+  text: "Send a message and we will reply by email.",
 
   panel: {
     title: "Reach us directly",
     text: "Prefer to talk? Message or call us.",
     nextTitle: "What happens next",
-    // No reply-time promise here.
-    nextSteps: ["You send your message.", "We reply on WhatsApp.", "We agree the scope and next steps."],
-    button: "Chat on WhatsApp",
+    // No reply-time promise here, and no WhatsApp in this list.
+    nextSteps: [
+      "You send your message with your email address.",
+      "We read it and may email you a few questions about what you need.",
+      "We reply by email with our suggestions and the next steps.",
+      "We agree the scope, then start.",
+    ],
+    /** Added after step 1 when CONTACT_AUTOREPLY=true. */
+    autoReplyStep: "You get an email confirming we received it.",
+    nextNote: "No email? Check your spam folder, or",
+    nextNoteLink: "message us on WhatsApp",
+    button: "Prefer WhatsApp? Chat with us",
   },
 
   form: {
     title: "Send us a message",
-    text: "Fill this in and we will open WhatsApp with your message ready. We reply on WhatsApp or by email.",
+    text: "Fill this in and we will reply to your email.",
+    emailHelp: "We will reply to this email address.",
     /**
      * Dropdown options. `slugs` matches /contact?service=... links; the old ids
      * are kept so older links still pick the right option.
@@ -50,13 +60,13 @@ export const contactPage = {
       { label: "CV Builder", slugs: ["cv", "cv-builder"] },
       { label: "Other", slugs: ["other"] },
     ],
-    submit: "Send on WhatsApp",
-    privacy: "This opens WhatsApp with your message. We only use your details to reply to you.",
-    success: {
-      title: "Your message is ready in WhatsApp",
-      text: "If WhatsApp did not open, tap the button below.",
-      again: "Open WhatsApp again",
-      another: "Send another message",
-    },
+    submit: "Send message",
+    sending: "Sending...",
+    privacy: "We only use your details to reply to you.",
+    successTitle: "Message sent",
+    successText: "Thanks. We will reply to your email.",
+    errorText: "We could not send your message. Please try again.",
+    retry: "Try again",
+    fallback: "Or message us on WhatsApp:",
   },
 };

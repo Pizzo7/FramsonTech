@@ -23,8 +23,10 @@ export default function PrivacyPage() {
       <h2>1. What we collect</h2>
       <h3>Contact form</h3>
       <p>
-        Our contact form does not send anything to our server. It opens WhatsApp with your message filled in. If
-        you send it, WhatsApp&apos;s own privacy policy applies to that message.
+        When you send our contact form, your email address, phone number (if you give one), the service you chose
+        and your message are emailed to us through Resend, our email provider. We do not save them in a database
+        on this website. We use them only to reply to you. If you message us on WhatsApp instead, WhatsApp&apos;s
+        own privacy policy applies.
       </p>
       <h3>CV and cover letter builder</h3>
       <ul>

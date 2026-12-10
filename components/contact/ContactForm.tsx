@@ -1,54 +1,21 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useId, useRef, useState } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { ChevronDown, Send } from "lucide-react";
 import { contactInfo, contactPage } from "@/config/contact";
-import { Icon } from "@/components/ui/Icon";
+import { CONTACT_MAX as MAX, contactErrors, type ContactErrors, type ContactField, type ContactValues } from "@/lib/contact-schema";
+import { dismissToast, showToast } from "@/lib/toast";
 import { cn } from "@/lib/cn";
 
-const MAX = { email: 120, phone: 20, message: 1000 };
-const MIN_MESSAGE = 10;
-
-type Field = "email" | "phone" | "service" | "message";
-type Values = Record<Field, string>;
-type Errors = Partial<Record<Field, string>>;
-
-/** Forgiving email check: something@something.something, with no spaces. */
-const EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
-
-/** One rule per field, so blur and submit always say the same thing. */
-function validate(v: Values): Errors {
-  const e: Errors = {};
-
-  const email = v.email.trim();
-  if (!email) e.email = "Please enter your email address";
-  else if (!EMAIL.test(email)) e.email = "Please enter a valid email address, like name@example.com";
-
-  // Optional, but checked once it has something in it.
-  const phone = v.phone.trim();
-  if (phone) {
-    const digits = phone.replace(/\D/g, "");
-    if (!/^[\d\s()+-]+$/.test(phone)) e.phone = "Please use only numbers, spaces and + ( ) -";
-    else if (digits.length < 9 || digits.length > 15) e.phone = "Please enter a valid phone number";
-  }
-
-  if (!v.service) e.service = "Please choose the service you need";
-
-  const len = v.message.trim().length;
-  if (len === 0) e.message = "Please write a short message";
-  else if (len < MIN_MESSAGE) e.message = `Message needs at least ${MIN_MESSAGE} characters`;
-
-  return e;
-}
-
-const ORDER: Field[] = ["email", "phone", "service", "message"];
+const ORDER: ContactField[] = ["email", "phone", "service", "message"];
+const EMPTY: ContactValues = { email: "", phone: "", service: "", message: "" };
 
 /**
- * Contact form. Nothing is sent to our server, stored or logged: submitting
- * opens WhatsApp in a new tab with the message ready, then shows a success panel.
- * Each field is checked when it loses focus and again on submit; on submit the
- * first problem is scrolled into view and focused. Includes a hidden honeypot.
+ * Contact form. Sends the message to /api/contact, which emails it to the business.
+ * The same rules (lib/contact-schema.ts) run here and on the server. Each field is
+ * checked when it loses focus and again on submit. A hidden honeypot and a
+ * "how long did it take" check catch simple bots.
  */
 export function ContactForm() {
   const f = contactPage.form;
@@ -57,91 +24,83 @@ export function ContactForm() {
   const initialService = f.services.find((s) => fromUrl && s.slugs.includes(fromUrl))?.label ?? "";
 
   const id = useId();
-  const [values, setValues] = useState<Values>({ email: "", phone: "", service: initialService, message: "" });
+  const [values, setValues] = useState<ContactValues>({ ...EMPTY, service: initialService });
   const [trap, setTrap] = useState("");
-  const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
-  const [errors, setErrors] = useState<Errors>({});
+  const [touched, setTouched] = useState<Partial<Record<ContactField, boolean>>>({});
+  const [errors, setErrors] = useState<ContactErrors>({});
   const [busy, setBusy] = useState(false);
-  const [doneUrl, setDoneUrl] = useState<string | null>(null);
-  const successRef = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
+  const sending = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  const startedAt = useRef(0);
+  useEffect(() => {
+    startedAt.current = Date.now();
+    return dismissToast; // leaving the page closes the toast
+  }, []);
 
   /** Update a field; once it has been checked, keep its message up to date while typing. */
-  const set = (field: Field, value: string) => {
+  const set = (field: ContactField, value: string) => {
     const next = { ...values, [field]: value };
     setValues(next);
-    if (touched[field]) setErrors((e) => ({ ...e, [field]: validate(next)[field] }));
+    if (touched[field]) setErrors((e) => ({ ...e, [field]: contactErrors(next)[field] }));
   };
-  const blur = (field: Field) => {
+  const blur = (field: ContactField) => {
     setTouched((t) => ({ ...t, [field]: true }));
-    setErrors((e) => ({ ...e, [field]: validate(values)[field] }));
+    setErrors((e) => ({ ...e, [field]: contactErrors(values)[field] }));
   };
 
-  function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (busy) return;
-    const errs = validate(values);
+  /** Show the problems and move to the first one. */
+  function showErrors(errs: ContactErrors) {
     setErrors(errs);
     setTouched(Object.fromEntries(ORDER.map((k) => [k, true])));
     const first = ORDER.find((k) => errs[k]);
-    if (first) {
-      const el = document.getElementById(`${id}-${first}`);
-      el?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-      el?.focus({ preventScroll: true });
-      return;
-    }
-    if (trap) return; // honeypot filled: quietly do nothing
+    if (!first) return false;
+    const el = document.getElementById(`${id}-${first}`);
+    el?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    el?.focus({ preventScroll: true });
+    return true;
+  }
 
-    const { email, phone, service, message } = values;
-    const text =
-      `Hello Framson, I need ${service}. ${message.trim()}` +
-      ` Email: ${email.trim()}` +
-      (phone.trim() ? ` Phone: ${phone.trim()}` : "");
-    const url = `${contactInfo.whatsapp.href}?text=${encodeURIComponent(text)}`;
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (sending.current) return; // no double sends
+    if (showErrors(contactErrors(values))) return;
+
+    sending.current = true;
     setBusy(true);
-    // Must open during the click itself, or the browser may block the new tab.
-    window.open(url, "_blank", "noopener,noreferrer");
-    setTimeout(() => {
+    setFailed(false);
+    dismissToast();
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...values, company: trap, elapsedMs: Date.now() - startedAt.current }),
+        signal: AbortSignal.timeout(20_000),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.ok) {
+        setValues(EMPTY);
+        setTouched({});
+        setErrors({});
+        startedAt.current = Date.now();
+        showToast({ kind: "success", title: f.successTitle, text: f.successText });
+        return;
+      }
+      if (data?.error?.fields && showErrors(data.error.fields)) return;
+      // "Slow down" messages are worth showing as they are; anything else gets the plain one.
+      fail(res.status === 429 || data?.error?.code === "too_fast" ? data.error.message : f.errorText);
+    } catch {
+      fail(f.errorText);
+    } finally {
+      sending.current = false;
       setBusy(false);
-      setDoneUrl(url);
-      requestAnimationFrame(() => successRef.current?.focus());
-    }, 400);
+    }
   }
 
-  function reset() {
-    setValues({ email: "", phone: "", service: "", message: "" });
-    setTouched({});
-    setErrors({});
-    setDoneUrl(null);
-    requestAnimationFrame(() => document.getElementById(`${id}-email`)?.focus());
-  }
-
-  if (doneUrl) {
-    return (
-      <div ref={successRef} tabIndex={-1} role="status" className="flex flex-col items-center py-8 text-center outline-none">
-        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#15803D] text-white">
-          <Check aria-hidden="true" className="h-8 w-8" strokeWidth={3} />
-        </span>
-        <h3 className="mt-6 text-[22px] font-bold text-navy">{f.success.title}</h3>
-        <p className="mt-2 max-w-sm text-base leading-[1.6] text-muted">{f.success.text}</p>
-        <a
-          href={doneUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-6 text-base font-bold text-white transition-colors duration-150 hover:bg-[#1E40AF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] motion-reduce:transition-none"
-        >
-          <Icon name="whatsapp" className="h-5 w-5" />
-          {f.success.again}
-          <span className="sr-only">(opens in a new tab)</span>
-        </a>
-        <button
-          type="button"
-          onClick={reset}
-          className="mt-4 min-h-11 cursor-pointer rounded-sm px-2 text-sm font-semibold text-[#1D4ED8] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
-        >
-          {f.success.another}
-        </button>
-      </div>
-    );
+  /** Keep what they typed, and offer another go. */
+  function fail(text: string) {
+    setFailed(true);
+    showToast({ kind: "error", text, action: { label: f.retry, onClick: () => formRef.current?.requestSubmit() } });
   }
 
   const box = (bad: boolean) =>
@@ -157,7 +116,7 @@ export function ContactForm() {
       <span className="sr-only"> (required)</span>
     </>
   );
-  const err = (field: Field) => (
+  const err = (field: ContactField) => (
     <p id={`${id}-${field}-err`} aria-live="polite" className={cn("text-sm font-medium text-[#B91C1C]", errors[field] && "mt-2")}>
       {errors[field] ?? ""}
     </p>
@@ -192,8 +151,8 @@ export function ContactForm() {
   );
 
   return (
-    <form onSubmit={onSubmit} noValidate className="relative space-y-6">
-      {textField("email", <>Email address{req}</>, "email", "email", "We reply here or on WhatsApp.")}
+    <form ref={formRef} onSubmit={onSubmit} noValidate className="relative space-y-6">
+      {textField("email", <>Email address{req}</>, "email", "email", f.emailHelp)}
       {textField(
         "phone",
         <>
@@ -274,11 +233,25 @@ export function ContactForm() {
           {busy ? (
             <span aria-hidden="true" className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none" />
           ) : (
-            <Icon name="whatsapp" className="h-5 w-5" />
+            <Send aria-hidden="true" className="h-5 w-5" />
           )}
-          {busy ? "Opening WhatsApp…" : f.submit}
+          {busy ? f.sending : f.submit}
         </button>
         <p className="mt-3 text-[13px] leading-normal text-muted">{f.privacy}</p>
+        {failed && (
+          <p className="mt-3 text-sm text-navy">
+            {f.fallback}{" "}
+            <a
+              href={contactInfo.whatsapp.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-sm font-bold text-[#1D4ED8] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
+            >
+              {contactInfo.whatsapp.display}
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </p>
+        )}
       </div>
     </form>
   );

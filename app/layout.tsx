@@ -7,6 +7,7 @@ import { Footer } from "@/components/site/Footer";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { FloatingActions } from "@/components/site/FloatingActions";
 import { wordmarkFont } from "@/lib/fonts";
+import { Toaster } from "@/components/ui/Toaster";
 import "./globals.css";
 
 const inter = Inter({
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </main>
           <Footer />
           <FloatingActions />
+          <Toaster />
         </MotionProvider>
       </body>
     </html>

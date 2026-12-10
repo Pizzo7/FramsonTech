@@ -3,11 +3,14 @@ import { contactInfo, contactPage } from "@/config/contact";
 
 /**
  * Navy "Reach us directly" panel: WhatsApp, phone and location rows, the
- * "What happens next" steps, and a "Chat on WhatsApp" button pinned at the bottom.
+ * "What happens next" steps (by email), and a WhatsApp button pinned at the bottom.
  * Text colours on navy: white (17:1) and #94A3B8 (6.9:1).
  */
 export function ContactPanel() {
   const p = contactPage.panel;
+  // Read on the server. The confirmation step only shows when auto-reply is switched on.
+  const [first, ...rest] = p.nextSteps;
+  const steps = process.env.CONTACT_AUTOREPLY === "true" ? [first, p.autoReplyStep, ...rest] : p.nextSteps;
   const rows = [
     { icon: MessageCircle, label: "WhatsApp", value: contactInfo.whatsapp.display, href: contactInfo.whatsapp.href, external: true },
     { icon: Phone, label: "Phone", value: contactInfo.phone.display, href: contactInfo.phone.href, external: false },
@@ -60,7 +63,7 @@ export function ContactPanel() {
 
       <h3 className="text-sm font-bold text-white">{p.nextTitle}</h3>
       <ol className="mt-4 space-y-3">
-        {p.nextSteps.map((s, i) => (
+        {steps.map((s, i) => (
           <li key={s} className="flex items-start gap-3 text-base text-[#94A3B8]">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-white/20 text-xs font-bold text-white">
               {i + 1}
@@ -69,6 +72,18 @@ export function ContactPanel() {
           </li>
         ))}
       </ol>
+      <p className="mt-4 text-sm leading-normal text-[#94A3B8]">
+        {p.nextNote}{" "}
+        <a
+          href={contactInfo.whatsapp.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-sm font-semibold text-white underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          {p.nextNoteLink}
+        </a>
+        .
+      </p>
 
       {/* Pinned to the bottom of the panel, with at least 32px above it. */}
       <div className="mt-auto pt-8">
