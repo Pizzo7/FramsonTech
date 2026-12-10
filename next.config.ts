@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 /** Folders in public/ that hold media (videos, posters, images, logos). */
-const MEDIA_DIRS = "brand|framson-illustrations|framson-website-kit|images|projects|services|video|fonts";
+const MEDIA_DIRS = "brand|founders|team|framson-illustrations|framson-website-kit|images|projects|services|video|fonts";
 /** File types cached for a year. */
 const MEDIA_EXT = "mp4|webm|jpg|jpeg|png|webp|avif|gif|svg|ico|woff2|woff|ttf|otf";
 

@@ -12,6 +12,7 @@ import { WhyFramson } from "@/components/sections/WhyFramson";
 import { Faq } from "@/components/sections/Faq";
 import { ProjectShowcase } from "@/components/work/ProjectShowcase";
 import { BundlePromo } from "@/components/home/BundlePromo";
+import { FoundedLine } from "@/components/home/FoundedLine";
 
 export default function HomePage() {
   const cv = getProduct("cv");
@@ -72,6 +73,9 @@ export default function HomePage() {
 
       {/* DATA BUNDLE STORE PROMO (config/bundle-promo.ts) */}
       <BundlePromo />
+
+      {/* Who started Framson, linking to the About page (config/founders.ts) */}
+      <FoundedLine />
 
       <ContactCta />
     </>

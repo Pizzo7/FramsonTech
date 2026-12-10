@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Check, Code, FileText, Globe, LifeBuoy, MessageCircle, Smartphone, Wifi, Workflow } from "lucide-react";
+import { ArrowRight, Check, Code, FileText, Globe, LifeBuoy, Smartphone, Wifi, Workflow } from "lucide-react";
 import { about, filled } from "@/config/about";
-import { contactInfo } from "@/config/contact";
 import { services, type ServiceId } from "@/config/services";
 import { getProduct } from "@/content/business";
 import { isFilled, visibleProjects } from "@/data/projects";
 import { Reveal } from "@/components/motion/Reveal";
 import { ContactCta } from "@/components/site/ContactCta";
+import { Founders } from "@/components/about/Founders";
 import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = {
@@ -41,7 +41,7 @@ const liftCard =
 
 /** About page. All wording comes from config/about.ts. */
 export default function AboutPage() {
-  const { whoWeAre: who, founder } = about;
+  const { whoWeAre: who } = about;
   const paragraphs = who.paragraphs.filter(filled);
   const principles = who.principles.filter(filled);
   const photo = filled(about.teamPhoto) ? about.teamPhoto : null;
@@ -52,8 +52,6 @@ export default function AboutPage() {
     ...services.map((s) => ({ name: s.name, text: s.card.summary, href: `/services#${s.id}`, Icon: ICONS[s.id] })),
     { name: cv.name, text: cv.summary, href: cv.href, Icon: FileText },
   ];
-  const names = founder.name.trim().split(/\s+/);
-  const initials = `${names[0][0]}${names.at(-1)![0]}`;
 
   return (
     <>
@@ -113,7 +111,10 @@ export default function AboutPage() {
         </section>
       )}
 
-      {/* 3. What we do */}
+      {/* 3. Meet the founders (config/founders.ts) */}
+      <Founders className={section} headingClass={h2} />
+
+      {/* 4. What we do */}
       <section aria-labelledby="what-title" className={section}>
         <div className={container}>
           <h2 id="what-title" className={cn(h2, "text-center")}>
@@ -143,41 +144,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* 4. Founder */}
-      {filled(founder.bio) && (
-        <section aria-labelledby="founder-title" className={section}>
-          <div className={container}>
-            <h2 id="founder-title" className={cn(h2, "text-center")}>
-              Meet the founder
-            </h2>
-            <Reveal duration={0.3} className="mx-auto mt-8 max-w-[900px]">
-              <div className="flex flex-col items-center gap-6 rounded-3xl border border-[#E2E8F0] bg-white p-8 text-center md:flex-row md:items-start md:gap-8 md:text-left">
-                {filled(founder.photo) ? (
-                  <div className="relative h-[140px] w-[140px] shrink-0 overflow-hidden rounded-[20px] bg-[#0B1B3F]">
-                    <Image src={founder.photo} alt={`${founder.name}, ${founder.role}`} fill sizes="140px" className="object-cover" />
-                  </div>
-                ) : (
-                  <span aria-hidden="true" className="flex h-[140px] w-[140px] shrink-0 items-center justify-center rounded-full bg-[#0B1B3F] text-4xl font-bold text-white">
-                    {initials}
-                  </span>
-                )}
-                <div className="min-w-0">
-                  <h3 className="text-[22px] leading-tight font-bold text-[#0B1B3F]">{founder.name}</h3>
-                  {filled(founder.role) && <p className="mt-1 text-[15px] font-semibold text-[#1D4ED8]">{founder.role}</p>}
-                  <p className="mt-3 leading-[1.7] text-[#475569]">{founder.bio}</p>
-                  <a href={contactInfo.whatsapp.href} target="_blank" rel="noopener noreferrer" className={cn(outline, "mt-5")}>
-                    <MessageCircle aria-hidden="true" className="h-4 w-4" />
-                    Message {names[0]} on WhatsApp
-                    <span className="sr-only"> (opens in a new tab)</span>
-                  </a>
-                </div>
-              </div>
-            </Reveal>
-          </div>
-        </section>
-      )}
-
-      {/* 5. Recent work (pictures only, no video here) */}
+      {/* 6. Recent work (pictures only, no video here) */}
       {recent.length > 0 && (
         <section aria-labelledby="recent-title" className={section}>
           <div className={container}>

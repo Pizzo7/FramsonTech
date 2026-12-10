@@ -17,12 +17,6 @@ export const about = {
       "You approve the plan before we build",
     ],
   },
-  founder: {
-    name: "Dzineli Sampson Wovenu",
-    role: "Founder",
-    bio: "Dzineli designs and builds web and mobile products, from business websites to full systems such as an online attachment management platform and a telehealth app. He leads Framson's projects from the first conversation to launch, and he is the person you talk to on WhatsApp.",
-    photo: "", // path in public/, empty until I add one
-  },
   teamPhoto: "", // path in public/, empty until I add one
   closing: { heading: "Tell us what you need.", text: "Send a message and we will reply with the next steps." },
 };
