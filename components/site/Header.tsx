@@ -5,11 +5,12 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowRight, ChevronDown, MessageCircle, Phone } from "lucide-react";
-import { headerCta, headerNav } from "@/content/business";
+import { headerNav } from "@/content/business";
 import { visibleProjects } from "@/data/projects";
 import { services } from "@/config/services";
 import { contactInfo } from "@/config/contact";
 import { cn } from "@/lib/cn";
+import { CtaButton } from "@/components/ui/CtaButton";
 import { Wordmark } from "./Wordmark";
 import { ServicesMenu } from "./ServicesMenu";
 import { NavBar, navLinkClass } from "./NavBar";
@@ -124,7 +125,7 @@ export function Header() {
       </AnimatePresence>
 
       {/* The header itself is see-through; only the rounded bar is solid. */}
-      <header className="header-in pointer-events-none fixed inset-x-0 top-2 z-50 px-4 lg:top-3">
+      <header className="header-in pointer-events-none fixed inset-x-0 top-2 z-50 overflow-visible px-4 lg:top-3">
         <a
           href="#main"
           className="sr-only focus:pointer-events-auto focus:not-sr-only focus:absolute focus:top-3 focus:left-8 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2"
@@ -135,7 +136,7 @@ export function Header() {
         <div
           data-navbar
           className={cn(
-            "pointer-events-auto mx-auto flex h-[60px] w-full max-w-[1200px] items-center justify-between rounded-full border border-[#E2E8F0] bg-white pr-3 pl-5 transition-[height,box-shadow] duration-200 motion-reduce:transition-none sm:pl-6 lg:h-[72px]",
+            "pointer-events-auto mx-auto flex h-[60px] overflow-visible w-full max-w-[1200px] items-center justify-between rounded-full border border-[#E2E8F0] bg-white pr-3 pl-5 transition-[height,box-shadow] duration-200 motion-reduce:transition-none sm:pl-6 lg:h-[72px]",
             "shadow-[0_10px_30px_rgba(11,27,63,0.08)]",
             scrolled && "motion-safe:shadow-[0_12px_32px_rgba(11,27,63,0.13)] motion-safe:lg:h-16",
           )}
@@ -168,7 +169,7 @@ export function Header() {
           </nav>
 
           <div className="ml-4 hidden shrink-0 lg:block" onPointerEnter={() => setServicesOpen(false)}>
-            <StartButton />
+            <CtaButton />
           </div>
 
           {/* Round menu button: three lines that turn into an X */}
@@ -204,9 +205,9 @@ export function Header() {
               className="pointer-events-auto fixed inset-x-4 top-20 max-h-[calc(100dvh-100px)] overflow-y-auto rounded-3xl border border-[#E2E8F0] bg-white p-2 shadow-[0_20px_48px_rgba(11,27,63,0.22)] lg:hidden"
             >
               <MobileLinks key={hydrated ? "client" : "server"} links={links} isActive={isActive} onNavigate={() => setOpen(false)} />
-              <div className="p-2 pt-3">
-                <StartButton full onNavigate={() => setOpen(false)} />
-                <div className="mt-2 grid grid-cols-2 gap-2">
+              {/* The extra bottom padding leaves room for the button's glow inside the scrolling sheet. */}
+              <div className="px-3 pt-3 pb-5">
+                <div className="grid grid-cols-2 gap-2">
                   <a
                     href={contactInfo.whatsapp.href}
                     target="_blank"
@@ -226,6 +227,7 @@ export function Header() {
                     Call
                   </a>
                 </div>
+                <CtaButton variant="full" className="mt-3" onClick={() => setOpen(false)} />
               </div>
             </motion.div>
           )}
@@ -311,22 +313,5 @@ function MobileLinks({
         })}
       </ul>
     </nav>
-  );
-}
-
-/** "Start a Project": solid navy pill, 48px high. Links to /contact. */
-function StartButton({ full = false, onNavigate }: { full?: boolean; onNavigate?: () => void }) {
-  return (
-    <Link
-      href={headerCta.href}
-      onClick={onNavigate}
-      className={cn(
-        "group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#0B1B3F] px-5 text-[15px] font-semibold whitespace-nowrap text-white transition-colors duration-200 hover:bg-[#16294f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] xl:px-6 xl:text-base",
-        full && "flex w-full text-base",
-      )}
-    >
-      {headerCta.label}
-      <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-[3px] motion-reduce:transition-none" />
-    </Link>
   );
 }
