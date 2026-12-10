@@ -75,9 +75,12 @@ function ChatAssistant({ open, setOpen }: { open: boolean; setOpen: (v: boolean)
     { id: 1, from: "bot", text: assistant.intro },
   ]);
 
+  /** Put focus back on the chat button (after it is on screen again: phones hide it while chatting). */
+  const focusToggle = () => requestAnimationFrame(() => toggleRef.current?.focus());
+
   function close() {
     setOpen(false);
-    toggleRef.current?.focus();
+    focusToggle();
   }
 
   // Escape closes; focus goes to the text box when opened.
@@ -87,7 +90,7 @@ function ChatAssistant({ open, setOpen }: { open: boolean; setOpen: (v: boolean)
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setOpen(false);
-        toggleRef.current?.focus();
+        focusToggle();
       }
     };
     document.addEventListener("keydown", onKey);
@@ -254,7 +257,8 @@ function ChatAssistant({ open, setOpen }: { open: boolean; setOpen: (v: boolean)
         )}
       </AnimatePresence>
 
-      {/* Round chat button */}
+      {/* Round chat button. On phones the chat fills the screen, so this is hidden while it
+          is open (it would cover the Send button); the X at the top of the chat closes it. */}
       <button
         ref={toggleRef}
         type="button"
@@ -262,7 +266,10 @@ function ChatAssistant({ open, setOpen }: { open: boolean; setOpen: (v: boolean)
         aria-expanded={open}
         aria-label="Chat with us"
         aria-haspopup="dialog"
-        className="floating-action fixed right-4 bottom-[calc(16px+env(safe-area-inset-bottom,0px))] z-50 flex h-12 w-12 items-center justify-center rounded-full bg-chat text-white shadow-[0_4px_12px_rgba(11,27,63,0.2)] transition duration-200 hover:scale-105 hover:bg-chat-hover md:right-6 md:bottom-[calc(24px+env(safe-area-inset-bottom,0px))] md:h-14 md:w-14"
+        className={cn(
+          "floating-action fixed right-4 bottom-[calc(16px+env(safe-area-inset-bottom,0px))] z-50 flex h-12 w-12 items-center justify-center rounded-full bg-chat text-white shadow-[0_4px_12px_rgba(11,27,63,0.2)] transition duration-200 hover:scale-105 hover:bg-chat-hover md:right-6 md:bottom-[calc(24px+env(safe-area-inset-bottom,0px))] md:h-14 md:w-14",
+          open && "max-sm:hidden",
+        )}
       >
         <Icon name={open ? "close" : "chat"} className="h-6 w-6" />
       </button>

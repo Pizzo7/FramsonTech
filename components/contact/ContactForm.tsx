@@ -10,6 +10,8 @@ import { cn } from "@/lib/cn";
 
 const ORDER: ContactField[] = ["email", "phone", "service", "message"];
 const EMPTY: ContactValues = { email: "", phone: "", service: "", message: "" };
+/** The current time. Only used in event handlers, to time how long the form took. */
+const clock = () => Date.now();
 
 /**
  * Contact form. Sends the message to /api/contact, which emails it to the business.
@@ -34,7 +36,7 @@ export function ContactForm() {
   const formRef = useRef<HTMLFormElement>(null);
   const startedAt = useRef(0);
   useEffect(() => {
-    startedAt.current = Date.now();
+    startedAt.current = clock();
     return dismissToast; // leaving the page closes the toast
   }, []);
 
@@ -74,7 +76,7 @@ export function ContactForm() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, company: trap, elapsedMs: Date.now() - startedAt.current }),
+        body: JSON.stringify({ ...values, company: trap, elapsedMs: clock() - startedAt.current }),
         signal: AbortSignal.timeout(20_000),
       });
       const data = await res.json().catch(() => null);
@@ -82,7 +84,7 @@ export function ContactForm() {
         setValues(EMPTY);
         setTouched({});
         setErrors({});
-        startedAt.current = Date.now();
+        startedAt.current = clock();
         showToast({ kind: "success", title: f.successTitle, text: f.successText });
         return;
       }

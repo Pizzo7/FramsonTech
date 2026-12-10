@@ -8,7 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/motion/Reveal";
 import { VideoPlayer } from "@/components/ui/VideoPlayer";
 import { ContactCta } from "@/components/site/ContactCta";
-import { ProofStrip } from "@/components/sections/ProofStrip";
+import { ProjectShowcase } from "@/components/work/ProjectShowcase";
 import { ServiceTabs } from "@/components/site/ServiceTabs";
 import { cn } from "@/lib/cn";
 
@@ -82,8 +82,8 @@ export default function ServicesPage() {
         );
       })}
 
-      {/* Recent work strip, then the final call to action */}
-      <ProofStrip />
+      {/* The same project cards as the home page, then the final call to action */}
+      <ProjectShowcase variant="home" />
       <ContactCta />
     </>
   );
