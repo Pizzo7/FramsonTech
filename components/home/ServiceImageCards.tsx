@@ -37,6 +37,8 @@ export function ServiceImageCards() {
                     src={item.image.src}
                     alt={item.image.alt}
                     fill
+                    placeholder="blur"
+                    blurDataURL={item.image.blurDataURL}
                     sizes={wide ? "(min-width: 768px) 55vw, 100vw" : "(min-width: 768px) 50vw, 100vw"}
                     className={cn(wide ? "object-cover md:object-contain" : "object-cover", "transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100")}
                   />

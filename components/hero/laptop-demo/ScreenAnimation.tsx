@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
+import { useMediaQuery } from "@/lib/use-browser";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CodeEditor } from "./CodeEditor";
 import { DemoSite } from "./DemoSite";
@@ -27,7 +27,8 @@ const progress = (t: number, [a, b]: [number, number]) => clamp01((t - a) / (b -
 const easeInOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
 export function ScreenAnimation() {
-  const reduce = useReducedMotion();
+  // Hydration-safe: false on the server and first render, then the real setting.
+  const reduce = useMediaQuery("(prefers-reduced-motion: reduce)");
   const screenRef = useRef<HTMLDivElement>(null);
   const siteRef = useRef<HTMLDivElement>(null);
   const tRef = useRef(0);

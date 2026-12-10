@@ -1,4 +1,5 @@
 import type { IconName } from "@/content/business";
+import { serviceBlur } from "@/config/service-blur";
 
 /**
  * The five services — the ONE place for their names, descriptions and media.
@@ -32,7 +33,8 @@ export type Service = {
   card: {
     summary: string;
     points: [string, string, string];
-    image: { src: string; alt: string };
+    /** WebP in public/images/services (originals are kept in assets-originals/). */
+    image: { src: string; alt: string; blurDataURL: string };
     /** Optional looping video shown instead of the image. */
     video?: { src: string; poster: string; label: string };
   };
@@ -53,7 +55,7 @@ export const services: Service[] = [
     card: {
       summary: "Fast, modern websites that help customers find and trust your business.",
       points: ["Business websites", "Online stores", "Landing pages"],
-      image: { src: "/images/coding.png", alt: "A developer writing code on a laptop and two monitors" },
+      image: { src: "/images/services/websites.webp", blurDataURL: serviceBlur.websites, alt: "A developer writing code on a laptop and two monitors" },
     },
   },
   {
@@ -71,7 +73,8 @@ export const services: Service[] = [
       summary: "Dashboards, portals and booking systems, built around how your business works.",
       points: ["Inventory and sales", "Customer management", "Dashboards"],
       image: {
-        src: "/images/software-development.png",
+        src: "/images/services/web-apps.webp",
+        blurDataURL: serviceBlur["web-apps"],
         alt: "A laptop showing the words Software Development, surrounded by technology icons",
       },
     },
@@ -89,7 +92,7 @@ export const services: Service[] = [
     card: {
       summary: "Android and iOS apps your customers and staff can use anywhere.",
       points: ["Customer apps", "Business apps", "Connected platforms"],
-      image: { src: "/brand/thumbnails/3-mobile-apps-thumb.jpg", alt: "Three phone screens showing shop, delivery and booking apps" },
+      image: { src: "/images/services/mobile-apps.webp", blurDataURL: serviceBlur["mobile-apps"], alt: "Three phone screens showing shop, delivery and booking apps" },
     },
   },
   {
@@ -105,7 +108,7 @@ export const services: Service[] = [
     card: {
       summary: "Reliable office networks and Wi-Fi, set up and maintained.",
       points: ["LAN and Wi-Fi", "Routers and switches", "Troubleshooting"],
-      image: { src: "/images/networking.png", alt: "Blue network cables plugged into a server rack" },
+      image: { src: "/images/services/networking.webp", blurDataURL: serviceBlur.networking, alt: "Blue network cables plugged into a server rack" },
       video: {
         src: "/framson-website-kit/videos/4-networking.mp4",
         poster: "/brand/thumbnails/4-networking-thumb.jpg",
@@ -126,7 +129,7 @@ export const services: Service[] = [
     card: {
       summary: "Help when computers and software stop working.",
       points: ["Setup and repairs", "Software installation", "Maintenance"],
-      image: { src: "/images/it-support.png", alt: "A smiling IT support agent wearing a headset at a computer" },
+      image: { src: "/images/services/it-support.webp", blurDataURL: serviceBlur["it-support"], alt: "A smiling IT support agent wearing a headset at a computer" },
     },
   },
 ];
