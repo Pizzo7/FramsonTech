@@ -138,7 +138,8 @@ export function ServicesMenu({ open, setOpen, active }: { open: boolean; setOpen
     all[next]?.focus();
   }
 
-  const rowClass = "rounded-xl px-3 py-2.5 transition-colors duration-150 hover:bg-[#F4F8FF] focus-visible:bg-[#F4F8FF] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1D4ED8]";
+  const rowClass =
+    "group flex items-center rounded-[10px] px-3 whitespace-nowrap transition-colors duration-150 hover:bg-[#F4F8FF] focus-visible:bg-[#F4F8FF] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1D4ED8]";
 
   return (
     // The padding is an invisible 16px "approach" area around the link; the negative margin keeps the layout unchanged.
@@ -174,13 +175,13 @@ export function ServicesMenu({ open, setOpen, active }: { open: boolean; setOpen
       <AnimatePresence>
         {open && (
           // The card sits 8px under the link. `before:` is an invisible bridge over that gap.
-          <div className="absolute top-[calc(100%-8px)] left-1/2 w-[320px] -translate-x-1/2 before:absolute before:inset-x-0 before:-top-3 before:h-3 before:content-['']">
+          <div className="absolute top-[calc(100%-8px)] left-1/2 w-[300px] -translate-x-1/2 before:absolute before:inset-x-0 before:-top-3 before:h-3 before:content-['']">
             <motion.div
               initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
               animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, transition: { duration: reduce ? 0.08 : 0.12 } }}
               transition={{ duration: reduce ? 0.08 : 0.16, ease: "easeOut" }}
-              className="relative origin-top rounded-2xl border border-[#E2E8F0] bg-white p-2 shadow-[0_12px_32px_rgba(11,27,63,0.12)]"
+              className="relative origin-top rounded-2xl border border-[#E2E8F0] bg-white p-1.5 shadow-[0_12px_32px_rgba(11,27,63,0.12)]"
             >
               {/* The little notch pointing at the link. */}
               <span aria-hidden="true" className="absolute -top-[6px] left-1/2 h-[11px] w-[11px] -translate-x-1/2 rotate-45 border-t border-l border-[#E2E8F0] bg-white" />
@@ -188,19 +189,18 @@ export function ServicesMenu({ open, setOpen, active }: { open: boolean; setOpen
                 {services.map((s) => {
                   const Icon = SERVICE_ICONS[s.icon];
                   return (
-                    <Link key={s.id} href={s.href} role="menuitem" tabIndex={-1} onClick={close} className={cn("flex items-start gap-3", rowClass)}>
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#F4F8FF] text-[#1D4ED8]">
-                        <Icon aria-hidden="true" className="h-[18px] w-[18px]" />
+                    <Link key={s.id} href={s.href} role="menuitem" tabIndex={-1} onClick={close} className={cn(rowClass, "h-11 gap-3")}>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#F4F8FF] text-[#1D4ED8]">
+                        <Icon aria-hidden="true" className="h-4 w-4" />
                       </span>
-                      <span className="min-w-0">
-                        <span className="block text-[15px] leading-5 font-semibold text-[#0B1B3F]">{s.name}</span>
-                        <span className="mt-0.5 line-clamp-2 text-[13px] leading-[18px] text-[#475569]">{s.short}</span>
+                      <span className="text-[15px] font-medium text-[#0B1B3F] transition-colors duration-150 group-hover:text-[#1D4ED8] group-focus-visible:text-[#1D4ED8]">
+                        {s.name}
                       </span>
                     </Link>
                   );
                 })}
                 <div role="separator" className="mx-3 my-1 h-px bg-[#E2E8F0]" />
-                <Link href="/services" role="menuitem" tabIndex={-1} onClick={close} className={cn("flex items-center justify-between text-[15px] font-semibold text-[#1D4ED8]", rowClass)}>
+                <Link href="/services" role="menuitem" tabIndex={-1} onClick={close} className={cn(rowClass, "h-10 justify-between text-sm font-semibold text-[#1D4ED8]")}>
                   View all services
                   <ArrowRight aria-hidden="true" className="h-4 w-4" />
                 </Link>
