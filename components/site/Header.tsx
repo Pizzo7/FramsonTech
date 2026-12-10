@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowRight, ChevronDown, MessageCircle, Phone } from "lucide-react";
-import { headerNav } from "@/content/business";
+import { headerNav, visibleProducts } from "@/content/business";
 import { visibleProjects } from "@/data/projects";
 import { services } from "@/config/services";
 import { contactInfo } from "@/config/contact";
@@ -15,6 +15,7 @@ import { Wordmark } from "./Wordmark";
 import { ServicesMenu } from "./ServicesMenu";
 import { NavBar, navLinkClass } from "./NavBar";
 import { SERVICE_ICONS } from "./serviceIcons";
+import { cvBuilderLink, CvPricePill } from "./cvBuilderLink";
 
 /** False while the server renders and while React hydrates, true right after. */
 const noopSubscribe = () => () => {};
@@ -61,9 +62,14 @@ export function Header() {
   }
 
   // Active for the page itself and anything nested under it (e.g. /services/web).
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
-  // "Work" only shows when at least one project is visible.
-  const links = headerNav.filter((l) => l.href !== "/work" || visibleProjects.length > 0);
+  const isUnder = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  // The CV Builder sits inside the Services menu, so "Services" is active there too.
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : isUnder(href) || (href === "/services" && isUnder(cvBuilderLink.href));
+  // "Work" needs a visible project, "Pricing" needs a product with a price.
+  const links = headerNav.filter(
+    (l) => (l.href !== "/work" || visibleProjects.length > 0) && (l.href !== "/pricing" || visibleProducts.length > 0),
+  );
 
   const closeMenu = useCallback(() => {
     setOpen(false);
@@ -237,7 +243,7 @@ export function Header() {
   );
 }
 
-/** Rows in the phone menu. "Services" opens in place to show the five services. */
+/** Rows in the phone menu. "Services" opens in place to show the services and the CV Builder. */
 function MobileLinks({
   links,
   isActive,
@@ -300,6 +306,18 @@ function MobileLinks({
                       </li>
                     );
                   })}
+                  <li className="mx-4 my-1.5 h-px bg-[#E2E8F0]" aria-hidden="true" />
+                  <li>
+                    <Link href={cvBuilderLink.href} onClick={onNavigate} className={cn(sub, "text-[#0B1B3F]")}>
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#F4F8FF] text-[#1D4ED8]">
+                        <cvBuilderLink.Icon aria-hidden="true" className="h-[18px] w-[18px]" />
+                      </span>
+                      {cvBuilderLink.label}
+                      <span className="ml-auto flex">
+                        <CvPricePill />
+                      </span>
+                    </Link>
+                  </li>
                   <li>
                     <Link href="/services" onClick={onNavigate} className={cn(sub, "gap-1.5 text-[#1D4ED8]")}>
                       View all services

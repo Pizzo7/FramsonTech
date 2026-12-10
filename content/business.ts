@@ -220,12 +220,12 @@ export function getProduct(id: ProductId) {
 // Projects live in data/projects.ts (only items with show: true are displayed).
 
 /** Links in the top header bar. */
-/** Links in the top header bar (desktop and mobile menu). "Work" hides when no projects are visible. */
+/** Links in the top header bar (desktop and mobile menu). "Work" and "Pricing" hide when they have nothing to show. */
 export const headerNav = [
   { label: "Home", href: "/" },
   { label: "Services", href: "/services" },
   { label: "Work", href: "/work" },
-  { label: "CV Builder", href: "/cv-builder" },
+  { label: "Pricing", href: "/pricing" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];

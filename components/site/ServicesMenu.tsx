@@ -7,6 +7,7 @@ import { ArrowRight, ChevronDown } from "lucide-react";
 import { services } from "@/config/services";
 import { cn } from "@/lib/cn";
 import { SERVICE_ICONS } from "./serviceIcons";
+import { cvBuilderLink, CvPricePill } from "./cvBuilderLink";
 import { navLinkClass, NavBar } from "./NavBar";
 
 /** Feels instant, but ignores a pointer that is only flying past. */
@@ -22,6 +23,7 @@ const SCROLL_QUIET = 100;
  * shortly after it leaves both the link and the card.
  * Click / tap / Enter / Space toggle it; Escape closes it and returns focus;
  * arrow keys, Home and End move between the rows.
+ * The card lines up with the left edge of the link and is as wide as its longest name.
  */
 export function ServicesMenu({ open, setOpen, active }: { open: boolean; setOpen: (v: boolean) => void; active: boolean }) {
   const reduce = !!useReducedMotion();
@@ -138,8 +140,20 @@ export function ServicesMenu({ open, setOpen, active }: { open: boolean; setOpen
     all[next]?.focus();
   }
 
+  /** Moves the card left if it would pass the right edge of the screen. */
+  const keepOnScreen = useCallback((card: HTMLDivElement | null) => {
+    if (!card) return;
+    card.style.marginLeft = "0px";
+    const over = card.getBoundingClientRect().right - (document.documentElement.clientWidth - 8);
+    if (over > 0) card.style.marginLeft = `${-over}px`;
+  }, []);
+
   const rowClass =
-    "group flex items-center rounded-[10px] px-3 whitespace-nowrap transition-colors duration-150 hover:bg-[#F4F8FF] focus-visible:bg-[#F4F8FF] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1D4ED8]";
+    "group flex h-11 items-center gap-3 rounded-[10px] px-3.5 whitespace-nowrap transition-colors duration-150 hover:bg-[#F4F8FF] focus-visible:bg-[#F4F8FF] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1D4ED8]";
+  const iconClass =
+    "h-[18px] w-[18px] shrink-0 text-[#1D4ED8] transition-transform duration-150 group-hover:translate-x-0.5 group-focus-visible:translate-x-0.5 motion-reduce:transition-none";
+  const nameClass = "text-[15px] font-medium text-[#0B1B3F] transition-colors duration-150 group-hover:text-[#1D4ED8] group-focus-visible:text-[#1D4ED8]";
+  const divider = <div role="separator" className="my-1.5 h-px bg-[#E2E8F0]" />;
 
   return (
     // The padding is an invisible 16px "approach" area around the link; the negative margin keeps the layout unchanged.
@@ -174,35 +188,41 @@ export function ServicesMenu({ open, setOpen, active }: { open: boolean; setOpen
 
       <AnimatePresence>
         {open && (
-          // The card sits 8px under the link. `before:` is an invisible bridge over that gap.
-          <div className="absolute top-[calc(100%-8px)] left-1/2 w-[300px] -translate-x-1/2 before:absolute before:inset-x-0 before:-top-3 before:h-3 before:content-['']">
+          // The card sits 10px under the link (the root has 16px of padding, hence -6px).
+          // `before:` is an invisible bridge over that gap.
+          <div
+            ref={keepOnScreen}
+            className="absolute top-[calc(100%-6px)] left-4 w-max max-w-[360px] min-w-[280px] before:absolute before:inset-x-0 before:-top-3 before:h-3 before:content-['']"
+          >
             <motion.div
               initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
               animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, transition: { duration: reduce ? 0.08 : 0.12 } }}
               transition={{ duration: reduce ? 0.08 : 0.16, ease: "easeOut" }}
-              className="relative origin-top rounded-2xl border border-[#E2E8F0] bg-white p-1.5 shadow-[0_12px_32px_rgba(11,27,63,0.12)]"
+              className="origin-top-left rounded-[14px] border border-[#E2E8F0] bg-white p-2 shadow-[0_10px_28px_rgba(11,27,63,0.10)]"
             >
-              {/* The little notch pointing at the link. */}
-              <span aria-hidden="true" className="absolute -top-[6px] left-1/2 h-[11px] w-[11px] -translate-x-1/2 rotate-45 border-t border-l border-[#E2E8F0] bg-white" />
               <div ref={menu} id={menuId} role="menu" aria-label="Services" onKeyDown={onMenuKey}>
                 {services.map((s) => {
                   const Icon = SERVICE_ICONS[s.icon];
                   return (
-                    <Link key={s.id} href={s.href} role="menuitem" tabIndex={-1} onClick={close} className={cn(rowClass, "h-11 gap-3")}>
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#F4F8FF] text-[#1D4ED8]">
-                        <Icon aria-hidden="true" className="h-4 w-4" />
-                      </span>
-                      <span className="text-[15px] font-medium text-[#0B1B3F] transition-colors duration-150 group-hover:text-[#1D4ED8] group-focus-visible:text-[#1D4ED8]">
-                        {s.name}
-                      </span>
+                    <Link key={s.id} href={s.href} role="menuitem" tabIndex={-1} onClick={close} className={rowClass}>
+                      <Icon aria-hidden="true" className={iconClass} />
+                      <span className={nameClass}>{s.name}</span>
                     </Link>
                   );
                 })}
-                <div role="separator" className="mx-3 my-1 h-px bg-[#E2E8F0]" />
-                <Link href="/services" role="menuitem" tabIndex={-1} onClick={close} className={cn(rowClass, "h-10 justify-between text-sm font-semibold text-[#1D4ED8]")}>
+                {divider}
+                <Link href={cvBuilderLink.href} role="menuitem" tabIndex={-1} onClick={close} className={rowClass}>
+                  <cvBuilderLink.Icon aria-hidden="true" className={iconClass} />
+                  <span className={nameClass}>{cvBuilderLink.label}</span>
+                  <span className="ml-auto flex">
+                    <CvPricePill />
+                  </span>
+                </Link>
+                {divider}
+                <Link href="/services" role="menuitem" tabIndex={-1} onClick={close} className={cn(rowClass, "justify-between text-sm font-semibold text-[#1D4ED8]")}>
                   View all services
-                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                  <ArrowRight aria-hidden="true" className={iconClass} />
                 </Link>
               </div>
             </motion.div>
