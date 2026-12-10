@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Check, Code, FileText, Globe, LifeBuoy, Smartphone, Wifi, Workflow } from "lucide-react";
+import { ArrowRight, Code, FileText, Globe, LifeBuoy, Smartphone, Wifi, Workflow } from "lucide-react";
 import { about, filled } from "@/config/about";
 import { services, type ServiceId } from "@/config/services";
 import { getProduct } from "@/content/business";
@@ -45,7 +45,6 @@ const liftCard =
 export default function AboutPage() {
   const { whoWeAre: who } = about;
   const paragraphs = who.paragraphs.filter(filled);
-  const principles = who.principles.filter(filled);
   const photo = filled(about.teamPhoto) ? about.teamPhoto : null;
   const recent = visibleProjects.slice(0, 3);
 
@@ -78,48 +77,34 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* 2. Who we are: text on the left (58%), a soft panel with the checklist on the right (42%).
-          Phones: text first, then the panel. */}
+      {/* 2. Who we are: one centred column (heading, short blue rule, paragraphs). */}
       {paragraphs.length > 0 && (
-        <section aria-labelledby="who-title" className={section}>
-          <div className={cn(container, (principles.length > 0 || photo) && "grid gap-8 lg:grid-cols-[58fr_42fr] lg:items-start lg:gap-12")}>
+        <section aria-labelledby="who-title" className="py-12 lg:py-[72px]">
+          <div className={cn(container, "text-center")}>
             <Reveal duration={0.3}>
               <h2 id="who-title" className="text-[30px] leading-[1.2] font-bold text-[#0B1B3F] lg:text-[40px] lg:leading-[48px]">
                 {who.heading}
               </h2>
-              <div className="mt-5 space-y-5">
-                {paragraphs.map((p) => (
-                  <p key={p} className="text-[18px] leading-[1.7] text-[#475569] lg:text-[19px] lg:leading-[1.75]">
+              <span aria-hidden="true" className="mx-auto mt-4 block h-[3px] w-12 bg-[#1D4ED8]" />
+              <div className="mx-auto mt-6 max-w-[880px] space-y-5 hyphens-none">
+                {paragraphs.map((p, i) => (
+                  <p key={p} className={cn("text-[18px] leading-[1.7] text-[#475569] lg:text-[20px] lg:leading-[1.75]", i === 0 ? "text-balance" : "text-pretty")}>
                     {p}
                   </p>
                 ))}
               </div>
+              {photo && (
+                <div className="relative mx-auto mt-10 aspect-[16/9] w-full max-w-[880px] overflow-hidden rounded-[24px] border border-[#E2E8F0] bg-[#0B1B3F]">
+                  <Image src={photo} alt="The Framson Technologies team" fill sizes="(min-width: 944px) 880px, 100vw" className="object-cover" />
+                </div>
+              )}
             </Reveal>
-            {(principles.length > 0 || photo) && (
-              <Reveal duration={0.3} delay={0.08} className="space-y-6 lg:mt-2">
-                {principles.length > 0 && (
-                  <ul className="space-y-4 rounded-[24px] border border-[#E2E8F0] bg-[#F4F8FF] p-8">
-                    {principles.map((p) => (
-                      <li key={p} className="flex items-start gap-3 text-[18px] leading-[1.5] font-semibold text-[#0B1B3F]">
-                        <Check aria-hidden="true" className="mt-0.5 h-[22px] w-[22px] shrink-0 text-[#1D4ED8]" strokeWidth={2.5} />
-                        {p}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {photo && (
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[24px] border border-[#E2E8F0] bg-[#0B1B3F]">
-                    <Image src={photo} alt="The Framson Technologies team" fill sizes="(min-width: 1024px) 460px, 100vw" className="object-cover" />
-                  </div>
-                )}
-              </Reveal>
-            )}
           </div>
         </section>
       )}
 
-      {/* 3. Meet the founders (config/founders.ts) */}
-      <Founders className={section} headingClass={h2} containerClass={container} />
+      {/* 3. Meet the founders (config/team.ts) */}
+      <Founders headingClass={h2} containerClass={container} />
 
       {/* 4. What we do */}
       <section aria-labelledby="what-title" className={section}>

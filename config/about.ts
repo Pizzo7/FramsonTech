@@ -11,11 +11,6 @@ export const about = {
       "Many businesses in Ghana still run on paper, scattered chats and slow, manual work. We started Framson to change that with technology that is simple to use and fits how your business already works.",
       "We build websites, web apps and mobile apps, automate everyday business tasks, set up office networks and Wi-Fi, and give practical IT support. Whatever the size of the job, we explain things in plain language and agree the plan with you before we build.",
     ],
-    principles: [
-      "Plain language, no jargon",
-      "Built to work on phones",
-      "You approve the plan before we build",
-    ],
   },
   teamPhoto: "", // path in public/, empty until I add one
   closing: { heading: "Tell us what you need.", text: "Send a message and we will reply with the next steps." },

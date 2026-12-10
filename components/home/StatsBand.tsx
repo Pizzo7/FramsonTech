@@ -12,23 +12,23 @@ export function StatsBand() {
   if (!showStatsBand) return null;
   const n = visibleStats.length;
   return (
-    <section aria-labelledby="stats-title" className="bg-[#0B1B3F] py-12 text-white lg:py-16">
+    <section aria-labelledby="stats-title" className="bg-[#0B1B3F] py-10 text-white lg:py-12">
       <div className="mx-auto w-full max-w-[1100px] px-5 text-center md:px-8">
         <h2 id="stats-title" className="text-[28px] leading-tight font-semibold tracking-tight lg:text-[36px]">
           {statsBand.headline}
         </h2>
-        <span aria-hidden="true" className="mx-auto mt-4 block h-[3px] w-12 bg-[#1D4ED8]" />
-        <p className="mt-4 text-[15px] text-[#C7D2FE]">{statsBand.subline}</p>
+        <span aria-hidden="true" className="mx-auto mt-3 block h-[3px] w-12 bg-[#1D4ED8]" />
+        <p className="mt-3 text-[15px] text-[#C7D2FE]">{statsBand.subline}</p>
 
         <dl
-          className="mx-auto mt-10 grid max-w-[960px] grid-cols-2 md:grid-cols-[repeat(var(--n),minmax(0,1fr))] lg:mt-12"
+          className="mx-auto mt-6 grid max-w-[960px] grid-cols-2 md:grid-cols-[repeat(var(--n),minmax(0,1fr))] lg:mt-8"
           style={{ ["--n" as string]: n }}
         >
           {visibleStats.map((s, i) => (
             <div
               key={s.key}
               className={[
-                "flex flex-col-reverse items-center gap-2 px-4 py-6 md:py-2",
+                "flex flex-col-reverse items-center gap-1.5 px-4 py-4 md:py-1",
                 // phones: a line above every row after the first
                 i >= 2 ? "border-t border-white/20" : "",
                 // an odd last item spans both columns on phones
@@ -39,7 +39,7 @@ export function StatsBand() {
               ].join(" ")}
             >
               <dt className="text-[15px] leading-snug text-[#C7D2FE]">{s.label}</dt>
-              <dd className="text-[40px] leading-none font-light text-white tabular-nums lg:text-[56px]">
+              <dd className="text-[46px] leading-none font-normal text-white tabular-nums lg:text-[64px]">
                 <StatNumber value={s.value} suffix={s.suffix} />
               </dd>
             </div>
@@ -48,7 +48,7 @@ export function StatsBand() {
 
         <Link
           href={statsBand.button.href}
-          className="mt-10 inline-flex min-h-12 items-center gap-2 rounded-xl border border-white px-6 font-semibold text-white transition-colors duration-150 hover:bg-white hover:text-[#0B1B3F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none lg:mt-12"
+          className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-xl border border-white px-6 font-semibold text-white transition-colors duration-150 hover:bg-white hover:text-[#0B1B3F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none lg:mt-8"
         >
           {statsBand.button.label}
           <ArrowRight aria-hidden="true" className="h-4 w-4" />
