@@ -2,20 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowRight, ChevronDown, MessageCircle, Phone } from "lucide-react";
 import { headerNav, visibleProducts } from "@/content/business";
 import { visibleProjects } from "@/data/projects";
-import { services } from "@/config/services";
-import { contactInfo } from "@/config/contact";
 import { cn } from "@/lib/cn";
 import { CtaButton } from "@/components/ui/CtaButton";
 import { Wordmark } from "./Wordmark";
 import { ServicesMenu } from "./ServicesMenu";
+import { MobileMenu } from "./MobileMenu";
 import { NavBar, navLinkClass } from "./NavBar";
-import { SERVICE_ICONS } from "./serviceIcons";
-import { cvBuilderLink, CvPricePill } from "./cvBuilderLink";
+import { cvBuilderLink } from "./cvBuilderLink";
 
 /** False while the server renders and while React hydrates, true right after. */
 const noopSubscribe = () => () => {};
@@ -42,7 +38,7 @@ const useScrolled = () =>
  * Floating rounded navigation bar.
  * From 1024px: logo | links (Services has a dropdown) · "Start a Project".
  * The bar gets a little shorter once you scroll (not with reduced motion).
- * Below 1024px: logo and a round menu button that opens a sheet under the bar.
+ * Below 1024px: logo and a round menu button that opens the bottom sheet (MobileMenu).
  */
 export function Header() {
   const pathname = usePathname();
@@ -51,8 +47,9 @@ export function Header() {
   const [open, setOpen] = useState(false); // phone menu
   const [servicesOpen, setServicesOpen] = useState(false); // desktop dropdown
   const [lastPath, setLastPath] = useState(pathname);
-  const toggleRef = useRef<HTMLButtonElement>(null);
-  const sheetRef = useRef<HTMLDivElement>(null);
+  /** The button that opened the phone menu, so focus can go back to it. */
+  const openerRef = useRef<HTMLElement>(null);
+  const giveFocusBack = useRef(false);
 
   // Close both menus whenever the page changes.
   if (pathname !== lastPath) {
@@ -71,38 +68,21 @@ export function Header() {
     (l) => (l.href !== "/work" || visibleProjects.length > 0) && (l.href !== "/pricing" || visibleProducts.length > 0),
   );
 
+  const openMenu = useCallback((opener: HTMLElement) => {
+    openerRef.current = opener;
+    setOpen(true);
+  }, []);
   const closeMenu = useCallback(() => {
+    giveFocusBack.current = true;
     setOpen(false);
-    toggleRef.current?.focus();
   }, []);
 
-  // Phone menu: lock the page, hide the floating buttons, keep focus inside, Escape closes.
+  // Runs after the menu has closed, when the button that opened it is visible again.
   useEffect(() => {
-    if (!open) return;
-    const root = document.documentElement;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    root.dataset.menuOpen = "true";
-    sheetRef.current?.querySelector<HTMLElement>("a, button")?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") return closeMenu();
-      if (e.key !== "Tab" || !sheetRef.current) return;
-      // The menu button (it closes the menu) plus everything in the sheet.
-      const items = [toggleRef.current!, ...sheetRef.current.querySelectorAll<HTMLElement>("a[href], button")].filter(
-        (el) => el.offsetParent !== null,
-      );
-      const i = items.indexOf(document.activeElement as HTMLElement);
-      const next = e.shiftKey ? (i <= 0 ? items.length - 1 : i - 1) : i === -1 || i === items.length - 1 ? 0 : i + 1;
-      e.preventDefault();
-      items[next].focus();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previousOverflow;
-      delete root.dataset.menuOpen;
-    };
-  }, [open, closeMenu]);
+    if (open || !giveFocusBack.current) return;
+    giveFocusBack.current = false;
+    openerRef.current?.focus({ preventScroll: true });
+  }, [open]);
 
   // Close the phone menu if the window grows to desktop size.
   useEffect(() => {
@@ -114,22 +94,6 @@ export function Header() {
 
   return (
     <>
-      {/* Dim the page behind the open phone menu (tap it to close). */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            aria-hidden="true"
-            data-overlay
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
-            onClick={closeMenu}
-            className="fixed inset-0 z-40 bg-[#0B1B3F]/50 lg:hidden"
-          />
-        )}
-      </AnimatePresence>
-
       {/* The header itself is see-through; only the rounded bar is solid. */}
       <header className="header-in pointer-events-none fixed inset-x-0 top-2 z-50 overflow-visible px-4 lg:top-3">
         <a
@@ -180,11 +144,12 @@ export function Header() {
 
           {/* Round menu button: three lines that turn into an X */}
           <button
-            ref={toggleRef}
             type="button"
-            onClick={() => (open ? closeMenu() : setOpen(true))}
+            onClick={(e) => (open ? closeMenu() : openMenu(e.currentTarget))}
+            aria-haspopup="dialog"
             aria-expanded={open}
-            aria-controls="mobile-menu"
+            aria-controls={open ? "mobile-menu" : undefined}
+            data-hamburger
             className="relative flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] text-[#0B1B3F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] lg:hidden"
           >
             <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
@@ -195,141 +160,9 @@ export function Header() {
             </span>
           </button>
         </div>
-
-        <AnimatePresence>
-          {open && (
-            <motion.div
-              ref={sheetRef}
-              id="mobile-menu"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Menu"
-              initial={{ opacity: 0, y: -12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-              className="pointer-events-auto fixed inset-x-4 top-20 max-h-[calc(100dvh-100px)] overflow-y-auto rounded-3xl border border-[#E2E8F0] bg-white p-2 shadow-[0_20px_48px_rgba(11,27,63,0.22)] lg:hidden"
-            >
-              <MobileLinks key={hydrated ? "client" : "server"} links={links} isActive={isActive} onNavigate={() => setOpen(false)} />
-              {/* The extra bottom padding leaves room for the button's glow inside the scrolling sheet. */}
-              <div className="px-3 pt-3 pb-5">
-                <div className="grid grid-cols-2 gap-2">
-                  <a
-                    href={contactInfo.whatsapp.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#E2E8F0] font-semibold text-[#0B1B3F] focus-visible:outline-2 focus-visible:outline-[#1D4ED8]"
-                  >
-                    <MessageCircle aria-hidden="true" className="h-4 w-4 text-[#1D4ED8]" />
-                    WhatsApp
-                    <span className="sr-only"> (opens in a new tab)</span>
-                  </a>
-                  <a
-                    href={contactInfo.phone.href}
-                    aria-label={`Call ${contactInfo.phone.display}`}
-                    className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#E2E8F0] font-semibold text-[#0B1B3F] focus-visible:outline-2 focus-visible:outline-[#1D4ED8]"
-                  >
-                    <Phone aria-hidden="true" className="h-4 w-4 text-[#1D4ED8]" />
-                    Call
-                  </a>
-                </div>
-                <CtaButton variant="full" className="mt-3" onClick={() => setOpen(false)} />
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </header>
+
+      <MobileMenu key={hydrated ? "client" : "server"} open={open} onOpen={openMenu} onClose={closeMenu} links={links} isActive={isActive} />
     </>
-  );
-}
-
-/** Rows in the phone menu. "Services" opens in place to show the services and the CV Builder. */
-function MobileLinks({
-  links,
-  isActive,
-  onNavigate,
-}: {
-  links: { label: string; href: string }[];
-  isActive: (href: string) => boolean;
-  onNavigate: () => void;
-}) {
-  const [expanded, setExpanded] = useState(false);
-  const row = (active: boolean) =>
-    cn(
-      "relative flex h-14 w-full items-center justify-between rounded-xl px-4 text-lg font-semibold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1D4ED8]",
-      active
-        ? "text-[#1D4ED8] before:absolute before:inset-y-3 before:left-0 before:w-[3px] before:rounded-full before:bg-[#1D4ED8] before:content-['']"
-        : "text-[#0B1B3F]",
-    );
-  const sub =
-    "flex min-h-12 items-center gap-3 rounded-xl px-4 py-1.5 text-[15px] font-semibold hover:bg-[#F4F8FF] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1D4ED8]";
-
-  return (
-    <nav aria-label="Mobile">
-      <ul className="divide-y divide-[#E2E8F0]">
-        {links.map((item) => {
-          const active = isActive(item.href);
-          if (item.href !== "/services") {
-            return (
-              <li key={item.href}>
-                <Link href={item.href} onClick={onNavigate} aria-current={active ? "page" : undefined} className={row(active)}>
-                  {item.label}
-                </Link>
-              </li>
-            );
-          }
-          return (
-            <li key={item.href}>
-              <button
-                type="button"
-                aria-expanded={expanded}
-                aria-controls="mobile-services"
-                aria-current={active ? "page" : undefined}
-                onClick={() => setExpanded((v) => !v)}
-                className={cn(row(active), "cursor-pointer")}
-              >
-                {item.label}
-                <ChevronDown aria-hidden="true" className={cn("h-5 w-5 transition-transform duration-200 motion-reduce:transition-none", expanded && "rotate-180")} />
-              </button>
-              {expanded && (
-                <ul id="mobile-services" className="pb-2">
-                  {services.map((s) => {
-                    const Icon = SERVICE_ICONS[s.icon];
-                    return (
-                      <li key={s.id}>
-                        <Link href={s.href} onClick={onNavigate} className={cn(sub, "text-[#0B1B3F]")}>
-                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#F4F8FF] text-[#1D4ED8]">
-                            <Icon aria-hidden="true" className="h-[18px] w-[18px]" />
-                          </span>
-                          {s.name}
-                        </Link>
-                      </li>
-                    );
-                  })}
-                  <li className="mx-4 my-1.5 h-px bg-[#E2E8F0]" aria-hidden="true" />
-                  <li>
-                    <Link href={cvBuilderLink.href} onClick={onNavigate} className={cn(sub, "text-[#0B1B3F]")}>
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#F4F8FF] text-[#1D4ED8]">
-                        <cvBuilderLink.Icon aria-hidden="true" className="h-[18px] w-[18px]" />
-                      </span>
-                      {cvBuilderLink.label}
-                      <span className="ml-auto flex">
-                        <CvPricePill />
-                      </span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/services" onClick={onNavigate} className={cn(sub, "gap-1.5 text-[#1D4ED8]")}>
-                      View all services
-                      <ArrowRight aria-hidden="true" className="h-4 w-4" />
-                    </Link>
-                  </li>
-                </ul>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
   );
 }

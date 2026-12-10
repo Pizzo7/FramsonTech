@@ -117,9 +117,9 @@ export function Footer() {
       </Container>
 
       <div>
-        {/* The fixed chat and back-to-top buttons sit bottom-right, so this row keeps
-            clear of them with padding on the right instead of empty space below. */}
-        <Container className="flex flex-col gap-3 pt-2 pb-6 text-xs sm:flex-row sm:items-center sm:justify-between">
+        {/* Below 1024px the space underneath keeps the floating buttons (Menu on the left,
+            chat on the right) off these links. */}
+        <Container className="flex flex-col gap-3 pt-2 pb-[calc(88px+env(safe-area-inset-bottom,0px))] text-xs sm:flex-row sm:items-center sm:justify-between lg:pb-6">
           <p className="pr-20 sm:pr-0">
             © {YEAR} {business.name}. All rights reserved.
           </p>

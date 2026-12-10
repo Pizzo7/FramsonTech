@@ -51,8 +51,8 @@
   }
 }
 
-/* Phones: extra room under the last section so the floating buttons can clear it. */
-@media (max-width: 767px) {
+/* Phones and tablets: extra room under the last section so the floating buttons can clear it. */
+@media (max-width: 1023px) {
   main > :last-child {
     padding-bottom: 96px;
   }
@@ -61,6 +61,12 @@
 /* The floating chat and back-to-top buttons are hidden while the phone menu is open. */
 html[data-menu-open] .floating-action {
   visibility: hidden;
+}
+
+/* The floating "Menu" button is hidden while a popup (e.g. "Unlock your PDF") is open. */
+html:has(dialog[open]) .menu-fab {
+  visibility: hidden;
+  opacity: 0;
 }
 
 /* The floating buttons get out of the way while a service card is being swiped. */
