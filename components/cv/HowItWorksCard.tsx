@@ -1,6 +1,6 @@
 import { cvHowItWorks as c } from "@/content/business";
 import { buttonClass } from "@/components/ui/Button";
-import { DemoVideo } from "./DemoVideo";
+import { ScrollVideo } from "@/components/ui/ScrollVideo";
 
 /**
  * "See how it works" card at the top of the CV Builder page.
@@ -27,7 +27,7 @@ export function HowItWorksCard({ startHref }: { startHref: string }) {
       </div>
 
       <div>
-        <DemoVideo src={c.video} poster={c.poster} label="CV builder demo video" description={c.description} />
+        <ScrollVideo src={c.video} poster={c.poster} label="CV builder demo video" description={c.description} className="rounded-2xl border border-[#E2E8F0]" />
       </div>
 
       <div className="lg:hidden">

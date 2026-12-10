@@ -6,7 +6,7 @@ import { Container } from "@/components/ui/Section";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/motion/Reveal";
-import { VideoPlayer } from "@/components/ui/VideoPlayer";
+import { ScrollVideo } from "@/components/ui/ScrollVideo";
 import { ContactCta } from "@/components/site/ContactCta";
 import { ProjectShowcase } from "@/components/work/ProjectShowcase";
 import { ServiceTabs } from "@/components/site/ServiceTabs";
@@ -49,14 +49,7 @@ export default function ServicesPage() {
               {/* Mobile: video first, then text. Desktop: two equal columns, video side alternates. */}
               <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
                 <Reveal from={videoRight ? "right" : "left"} className={cn(videoRight && "lg:order-2")}>
-                  <VideoPlayer
-                    src={s.video}
-                    poster={s.poster}
-                    title={s.title}
-                    playButton="corner"
-                    rounded="rounded-[12px]"
-                    sizes="(min-width: 1180px) 558px, (min-width: 1024px) 50vw, 100vw"
-                  />
+                  <ScrollVideo src={s.video} poster={s.poster} label={`${s.title} video`} fit="contain" className="rounded-xl border border-line" />
                 </Reveal>
                 <Reveal from={videoRight ? "left" : "right"} delay={0.05} className={cn(videoRight && "lg:order-1")}>
                   <h2 id={`${s.slug}-title`} className="text-[30px] leading-tight font-bold tracking-tight text-balance text-navy">

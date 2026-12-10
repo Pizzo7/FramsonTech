@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue, type PanInfo } from "motion/react";
 import { serviceCards } from "@/content/business";
 import { Icon } from "@/components/ui/Icon";
+import { ScrollVideo } from "@/components/ui/ScrollVideo";
 import { dismissSwipeHint, SwipeHint, swipeHintSeen } from "./SwipeHint";
 import { cn } from "@/lib/cn";
 
@@ -46,6 +47,14 @@ const useLowEndPhone = () =>
     () => false,
   );
 
+/** True inside the front card. */
+const FrontCard = createContext(false);
+
+/** A card's video: only the front card's one plays, and it pauses when swiped away. */
+function CardVideo(video: { src: string; poster: string; label: string }) {
+  return <ScrollVideo fill active={useContext(FrontCard)} {...video} />;
+}
+
 /**
  * What is inside each card. Built once: it never changes, so a swipe does not
  * make React redo it. (Cards behind are `inert`, so their links cannot be used.)
@@ -53,18 +62,22 @@ const useLowEndPhone = () =>
 const CONTENTS = serviceCards.map((item, i) => (
   <div key={item.slug} data-content className="flex flex-col">
     <div className="relative aspect-[2/1] w-full shrink-0 overflow-hidden bg-[#0B1B3F]">
-      <Image
-        src={item.image.src}
-        alt={item.image.alt}
-        fill
-        sizes="(max-width: 768px) 92vw, 380px"
-        placeholder="blur"
-        blurDataURL={item.image.blurDataURL}
-        loading={i === 0 ? "eager" : "lazy"}
-        fetchPriority={i === 0 ? "high" : "low"}
-        draggable={false}
-        className="object-cover"
-      />
+      {item.video ? (
+        <CardVideo {...item.video} />
+      ) : (
+        <Image
+          src={item.image.src}
+          alt={item.image.alt}
+          fill
+          sizes="(max-width: 768px) 92vw, 380px"
+          placeholder="blur"
+          blurDataURL={item.image.blurDataURL}
+          loading={i === 0 ? "eager" : "lazy"}
+          fetchPriority={i === 0 ? "high" : "low"}
+          draggable={false}
+          className="object-cover"
+        />
+      )}
     </div>
     <div className="flex flex-col p-5">
       <h3 className="text-xl leading-snug font-bold tracking-tight text-navy">{item.title}</h3>
@@ -397,7 +410,7 @@ function StackCard({
           front ? "cursor-grab shadow-[0_12px_28px_rgba(11,27,63,0.12)] active:cursor-grabbing" : "shadow-[0_2px_6px_rgba(11,27,63,0.06)]",
         )}
       >
-        {children}
+        <FrontCard value={front}>{children}</FrontCard>
       </motion.article>
     </motion.div>
   );

@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/motion/Reveal";
 import { sideFor } from "@/components/motion/reveal-side";
 import { cn } from "@/lib/cn";
-import { InViewVideo } from "@/components/ui/InViewVideo";
+import { ScrollVideo } from "@/components/ui/ScrollVideo";
 
 /**
  * Home "Our Services" grid, from 768px up (phones get <ServiceStack /> instead).
@@ -26,11 +26,12 @@ export function ServiceImageCards() {
                     (object-contain, so words in the image are never cropped). */}
                 <div className={cn("relative aspect-video w-full shrink-0 overflow-hidden bg-[#0B1B3F]", wide && "md:aspect-auto md:h-full md:min-h-64")}>
                   {item.video ? (
-                    <InViewVideo
+                    <ScrollVideo
+                      fill
                       src={item.video.src}
                       poster={item.video.poster}
                       label={item.video.label}
-                      className="transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                      videoClassName="transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                     />
                   ) : (
                   <Image

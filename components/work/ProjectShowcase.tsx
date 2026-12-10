@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { visibleProjects, type Project } from "@/data/projects";
 import { Reveal } from "@/components/motion/Reveal";
-import { useMediaQuery, useSaveData } from "@/lib/use-browser";
 import { cn } from "@/lib/cn";
 import { ProjectCard } from "./ProjectCard";
 import { ProjectLightbox } from "./ProjectLightbox";
@@ -24,22 +23,6 @@ export function ProjectShowcase({ variant }: { variant: "home" | "page" }) {
   const moreOnWorkPage = visibleProjects.length > all.length;
   const list = all;
 
-  const touch = useMediaQuery("(hover: none)");
-  const reduce = useMediaQuery("(prefers-reduced-motion: reduce)");
-  const saveData = useSaveData();
-  const autoplay = !reduce && !saveData;
-
-  // Touch screens: only the card most in view plays.
-  const ratios = useRef(new Map<string, number>());
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const onRatio = useCallback((id: string, r: number) => {
-    ratios.current.set(id, r);
-    let best: string | null = null;
-    let max = 0.5;
-    for (const [k, v] of ratios.current) if (v >= max) [best, max] = [k, v];
-    setActiveId(best);
-  }, []);
-
   const [open, setOpen] = useState<number | null>(null);
 
   if (all.length === 0) return null;
@@ -48,10 +31,6 @@ export function ProjectShowcase({ variant }: { variant: "home" | "page" }) {
   const card = (p: Project, i: number) => (
     <ProjectCard
       project={p}
-      touch={touch}
-      autoplay={autoplay}
-      active={activeId === p.id}
-      onRatio={onRatio}
       onOpen={() => setOpen(i)}
       headingLevel={isPage ? "h2" : "h3"}
     />

@@ -5,7 +5,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Section";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/motion/Reveal";
-import { DemoVideo } from "@/components/cv/DemoVideo";
+import { ScrollVideo } from "@/components/ui/ScrollVideo";
 import { ContactCta } from "@/components/site/ContactCta";
 import { HowWeWork } from "@/components/sections/HowWeWork";
 import { WhyFramson } from "@/components/sections/WhyFramson";
@@ -51,7 +51,7 @@ export default function HomePage() {
             </Reveal>
             <Reveal from="right" delay={0.1}>
               {/* Plays on its own when scrolled into view (muted, looping), like the service cards. */}
-              <DemoVideo src={cvDemo.video} poster={cvDemo.poster} label={cvDemo.title} description={cvDemo.description} onDark />
+              <ScrollVideo src={cvDemo.video} poster={cvDemo.poster} label={cvDemo.title} description={cvDemo.description} className="rounded-2xl border border-white/15" />
             </Reveal>
           </Container>
         </section>
