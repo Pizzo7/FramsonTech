@@ -9,7 +9,8 @@ import { cn } from "@/lib/cn";
 import { CtaButton } from "@/components/ui/CtaButton";
 import { Wordmark } from "./Wordmark";
 import { ServicesMenu } from "./ServicesMenu";
-import { MobileMenu, type MenuOrigin } from "./MobileMenu";
+import { MobileMenu } from "./MobileMenu";
+import { closeMenu as closeMenuStore, menuOpener, openMenu, useMenu } from "./menuStore";
 import { NavBar, navLinkClass } from "./NavBar";
 import { cvBuilderLink } from "./cvBuilderLink";
 
@@ -44,20 +45,17 @@ export function Header() {
   const pathname = usePathname();
   const hydrated = useHydrated();
   const scrolled = useScrolled();
-  const [open, setOpen] = useState(false); // phone menu
-  const [origin, setOrigin] = useState<MenuOrigin>("top"); // the side it opens from
+  const { open, origin } = useMenu(); // phone menu (shared with the floating menu button)
   const [servicesOpen, setServicesOpen] = useState(false); // desktop dropdown
   const [lastPath, setLastPath] = useState(pathname);
-  /** The button that opened the phone menu, so focus can go back to it. */
-  const openerRef = useRef<HTMLElement>(null);
   const giveFocusBack = useRef(false);
 
   // Close both menus whenever the page changes.
   if (pathname !== lastPath) {
     setLastPath(pathname);
-    setOpen(false);
     setServicesOpen(false);
   }
+  useEffect(() => closeMenuStore(), [pathname]);
 
   // Active for the page itself and anything nested under it (e.g. /services/web).
   const isUnder = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
@@ -69,28 +67,22 @@ export function Header() {
     (l) => (l.href !== "/work" || visibleProjects.length > 0) && (l.href !== "/pricing" || visibleProducts.length > 0),
   );
 
-  const openMenu = useCallback((from: MenuOrigin, opener: HTMLElement) => {
-    openerRef.current = opener;
-    setOrigin(from);
-    setOpen(true);
-  }, []);
-  const openFromBottom = useCallback((opener: HTMLElement) => openMenu("bottom", opener), [openMenu]);
   const closeMenu = useCallback(() => {
     giveFocusBack.current = true;
-    setOpen(false);
+    closeMenuStore();
   }, []);
 
   // Runs after the menu has closed, when the button that opened it is visible again.
   useEffect(() => {
     if (open || !giveFocusBack.current) return;
     giveFocusBack.current = false;
-    openerRef.current?.focus({ preventScroll: true });
+    menuOpener()?.focus({ preventScroll: true });
   }, [open]);
 
   // Close the phone menu if the window grows to desktop size.
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
-    const onChange = () => mq.matches && setOpen(false);
+    const onChange = () => mq.matches && closeMenuStore();
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);
@@ -165,15 +157,7 @@ export function Header() {
         </div>
       </header>
 
-      <MobileMenu
-        key={hydrated ? "client" : "server"}
-        open={open}
-        origin={origin}
-        onOpen={openFromBottom}
-        onClose={closeMenu}
-        links={links}
-        isActive={isActive}
-      />
+      <MobileMenu key={hydrated ? "client" : "server"} open={open} origin={origin} onClose={closeMenu} links={links} isActive={isActive} />
     </>
   );
 }

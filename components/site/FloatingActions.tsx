@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useEffect, useId, useRef, useState } from "react";
+import { memo, useEffect, useId, useRef, useState } from "react";
 import {
   assistant,
   assistantContact,
@@ -12,59 +12,90 @@ import {
 } from "@/content/assistant";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
+import { MenuButton } from "./MenuButton";
 
 /**
- * Bottom-right floating buttons:
- *   - Back to top (appears after ~400px of scrolling), stacked above
- *   - the chat button that opens "Framson Assistant".
- * Nothing typed in the chat is sent anywhere or stored.
+ * The floating buttons, in one column on the right (top to bottom):
+ *   back to top (after ~600px of scrolling), chat, menu (below 1024px).
+ * All 44px. Back to top floats above the column, so it never moves the others.
+ * Rendered once in the root layout, outside anything animated, and never hidden
+ * while the page scrolls or a card is swiped. Nothing typed in the chat is sent
+ * anywhere or stored.
  */
-export function FloatingActions() {
+export const FloatingActions = memo(function FloatingActions() {
   const [chatOpen, setChatOpen] = useState(false);
   const [showTop, setShowTop] = useState(false);
   const reduce = useReducedMotion();
 
   useEffect(() => {
-    const onScroll = () => setShowTop(window.scrollY > 400);
+    const onScroll = () => setShowTop(window.scrollY > 600);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  function scrollToTop() {
-    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-  }
-
   return (
     <>
-      {/* Back to top: sits directly above the chat button; hidden while chat is open */}
-      <AnimatePresence>
-        {showTop && !chatOpen && (
-          <motion.button
-            type="button"
-            onClick={scrollToTop}
-            initial={{ opacity: 0, y: 10, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.9 }}
-            transition={{ duration: 0.2 }}
-            className="floating-action fixed right-5 bottom-[calc(76px+env(safe-area-inset-bottom,0px))] z-40 flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-navy shadow-[0_4px_12px_rgba(11,27,63,0.2)] transition hover:scale-105 hover:text-chat md:right-[30px] md:bottom-[calc(96px+env(safe-area-inset-bottom,0px))] md:h-11 md:w-11"
-            aria-label="Back to top"
-          >
-            <Icon name="arrow" className="h-5 w-5 -rotate-90" />
-          </motion.button>
+      <ChatPanel open={chatOpen} setOpen={setChatOpen} />
+      {/* translateZ(0) keeps the column on its own layer on iPhones. On phones the
+          open chat fills the screen, so the column steps aside. */}
+      <div
+        data-floating-column
+        className={cn(
+          "pointer-events-none fixed right-4 bottom-[calc(16px+env(safe-area-inset-bottom,0px))] z-50 flex transform-[translateZ(0)] flex-col items-center gap-3",
+          chatOpen && "max-sm:hidden",
         )}
-      </AnimatePresence>
-
-      <ChatAssistant open={chatOpen} setOpen={setChatOpen} />
+      >
+        <AnimatePresence>
+          {showTop && !chatOpen && (
+            <motion.button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" })}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              data-back-to-top
+              className="floating-action pointer-events-auto absolute bottom-[calc(100%+12px)] flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-navy shadow-[0_4px_12px_rgba(11,27,63,0.2)] hover:text-brand"
+              aria-label="Back to top"
+            >
+              <Icon name="arrow" className="h-5 w-5 -rotate-90" />
+            </motion.button>
+          )}
+        </AnimatePresence>
+        <ChatButton open={chatOpen} setOpen={setChatOpen} />
+        <MenuButton />
+      </div>
     </>
+  );
+});
+
+/** Puts focus back on the chat button once it is on screen again (phones hide it while chatting). */
+const focusChatButton = () => requestAnimationFrame(() => document.querySelector<HTMLElement>("[data-chat-toggle]")?.focus());
+
+function ChatButton({ open, setOpen }: { open: boolean; setOpen: (v: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      data-chat-toggle
+      onClick={() => {
+        setOpen(!open);
+        if (open) focusChatButton();
+      }}
+      aria-expanded={open}
+      aria-label="Chat with us"
+      aria-haspopup="dialog"
+      className="floating-action pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full bg-navy text-white shadow-[0_6px_18px_rgba(11,27,63,0.25)] transition-colors duration-200 hover:bg-[#16294f]"
+    >
+      <Icon name={open ? "close" : "chat"} className="h-5 w-5" />
+    </button>
   );
 }
 
 type Message = { id: number; from: "bot" | "user"; text: string; actions?: AssistantAction[] };
 
-function ChatAssistant({ open, setOpen }: { open: boolean; setOpen: (v: boolean) => void }) {
+function ChatPanel({ open, setOpen }: { open: boolean; setOpen: (v: boolean) => void }) {
   const titleId = useId();
-  const toggleRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const nextId = useRef(2);
@@ -75,12 +106,9 @@ function ChatAssistant({ open, setOpen }: { open: boolean; setOpen: (v: boolean)
     { id: 1, from: "bot", text: assistant.intro },
   ]);
 
-  /** Put focus back on the chat button (after it is on screen again: phones hide it while chatting). */
-  const focusToggle = () => requestAnimationFrame(() => toggleRef.current?.focus());
-
   function close() {
     setOpen(false);
-    focusToggle();
+    focusChatButton();
   }
 
   // Escape closes; focus goes to the text box when opened.
@@ -90,7 +118,7 @@ function ChatAssistant({ open, setOpen }: { open: boolean; setOpen: (v: boolean)
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setOpen(false);
-        focusToggle();
+        focusChatButton();
       }
     };
     document.addEventListener("keydown", onKey);
@@ -136,7 +164,7 @@ function ChatAssistant({ open, setOpen }: { open: boolean; setOpen: (v: boolean)
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-50 flex h-dvh w-full origin-bottom-right flex-col overflow-hidden border-line bg-white sm:inset-x-auto sm:inset-y-auto sm:right-6 sm:bottom-[calc(96px+env(safe-area-inset-bottom,0px))] sm:h-auto sm:max-h-[min(36rem,calc(100dvh-7rem))] sm:w-[24rem] sm:rounded-card sm:border sm:shadow-soft"
+            className="fixed inset-0 z-50 flex h-dvh w-full origin-bottom-right flex-col overflow-hidden border-line bg-white sm:inset-x-auto sm:inset-y-auto sm:right-4 sm:bottom-[calc(128px+env(safe-area-inset-bottom,0px))] lg:bottom-[calc(72px+env(safe-area-inset-bottom,0px))] sm:h-auto sm:max-h-[min(36rem,calc(100dvh-7rem))] sm:w-[24rem] sm:rounded-card sm:border sm:shadow-soft"
           >
             {/* Header */}
             <div className="flex items-center gap-3 border-b border-line bg-white px-4 py-3.5 text-navy">
@@ -257,22 +285,6 @@ function ChatAssistant({ open, setOpen }: { open: boolean; setOpen: (v: boolean)
         )}
       </AnimatePresence>
 
-      {/* Round chat button. On phones the chat fills the screen, so this is hidden while it
-          is open (it would cover the Send button); the X at the top of the chat closes it. */}
-      <button
-        ref={toggleRef}
-        type="button"
-        onClick={() => (open ? close() : setOpen(true))}
-        aria-expanded={open}
-        aria-label="Chat with us"
-        aria-haspopup="dialog"
-        className={cn(
-          "floating-action fixed right-4 bottom-[calc(16px+env(safe-area-inset-bottom,0px))] z-50 flex h-12 w-12 items-center justify-center rounded-full bg-navy text-white shadow-[0_6px_18px_rgba(11,27,63,0.25)] transition duration-200 hover:scale-105 hover:bg-[#16294f] md:right-6 md:bottom-[calc(24px+env(safe-area-inset-bottom,0px))] md:h-14 md:w-14",
-          open && "max-sm:hidden",
-        )}
-      >
-        <Icon name={open ? "close" : "chat"} className="h-6 w-6" />
-      </button>
     </>
   );
 }

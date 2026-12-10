@@ -22,12 +22,13 @@ export function ServiceImageCards() {
           <li key={item.slug} className={cn(wide && "md:col-span-2")}>
             <Reveal from={sideFor(i)} delay={(i % 2) * 0.08} className="h-full">
               <Card className={cn("group flex h-full flex-col overflow-hidden", wide && "md:grid md:grid-cols-[1.15fr_1fr]")}>
-                {/* 16:9 image. On the wide card it fills the left column on a navy background
+                {/* 16:10 image. On the wide card it fills the left column on a navy background
                     (object-contain, so words in the image are never cropped). */}
-                <div className={cn("relative aspect-video w-full shrink-0 overflow-hidden bg-[#0B1B3F]", wide && "md:aspect-auto md:h-full md:min-h-64")}>
+                <div className={cn("relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-navy", wide && "md:aspect-auto md:h-full md:min-h-64")}>
                   {item.video ? (
                     <ScrollVideo
                       fill
+                      sizes={wide ? "(min-width: 768px) 55vw, 100vw" : "(min-width: 768px) 50vw, 100vw"}
                       src={item.video.src}
                       poster={item.video.poster}
                       label={item.video.label}

@@ -27,18 +27,26 @@ export function useTabVisible() {
   );
 }
 
-type Connection = { saveData?: boolean; addEventListener?: (t: string, f: () => void) => void; removeEventListener?: (t: string, f: () => void) => void };
+type Connection = {
+  saveData?: boolean;
+  effectiveType?: string;
+  addEventListener?: (t: string, f: () => void) => void;
+  removeEventListener?: (t: string, f: () => void) => void;
+};
 const connection = () => (typeof navigator !== "undefined" ? (navigator as Navigator & { connection?: Connection }).connection : undefined);
 
-/** True when the visitor has turned on "data saver" (Chrome/Android). */
-export function useSaveData() {
+/** True when videos should not load at all: "data saver" is on, or the connection is 2G. */
+export function usePostersOnly() {
   return useSyncExternalStore(
     (onChange) => {
       const c = connection();
       c?.addEventListener?.("change", onChange);
       return () => c?.removeEventListener?.("change", onChange);
     },
-    () => !!connection()?.saveData,
+    () => {
+      const c = connection();
+      return !!c?.saveData || c?.effectiveType === "slow-2g" || c?.effectiveType === "2g";
+    },
     () => false,
   );
 }

@@ -30,14 +30,6 @@ const SIMPLE = { type: "tween", duration: 0.18, ease: "easeOut" } as const;
 const PEEK = 28;
 let peeked = false; // once per visit
 
-/** Fade the floating chat buttons while a card is being dragged (see globals.css). */
-let showButtonsTimer: ReturnType<typeof setTimeout> | undefined;
-function setDragging(on: boolean) {
-  clearTimeout(showButtonsTimer);
-  if (on) document.documentElement.dataset.stackDragging = "true";
-  else showButtonsTimer = setTimeout(() => delete document.documentElement.dataset.stackDragging, 300);
-}
-
 const noSubscribe = () => () => {};
 /** 4 CPU cores or fewer: skip the tilt. */
 const useLowEndPhone = () =>
@@ -47,12 +39,16 @@ const useLowEndPhone = () =>
     () => false,
   );
 
-/** True inside the front card. */
-const FrontCard = createContext(false);
+/** The card's place in the stack (0 = front). */
+const CardPos = createContext(0);
 
-/** A card's video: only the front card's one plays, and it pauses when swiped away. */
+/**
+ * A card's video: only the front card's one plays (it pauses when swiped away),
+ * and only the front and next cards may load theirs. The rest show the poster.
+ */
 function CardVideo(video: { src: string; poster: string; label: string }) {
-  return <ScrollVideo fill active={useContext(FrontCard)} {...video} />;
+  const pos = useContext(CardPos);
+  return <ScrollVideo fill active={pos === 0} allowLoad={pos <= 1} sizes="92vw" {...video} />;
 }
 
 /**
@@ -61,7 +57,7 @@ function CardVideo(video: { src: string; poster: string; label: string }) {
  */
 const CONTENTS = serviceCards.map((item, i) => (
   <div key={item.slug} data-content className="flex flex-col">
-    <div className="relative aspect-[2/1] w-full shrink-0 overflow-hidden bg-[#0B1B3F]">
+    <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-navy">
       {item.video ? (
         <CardVideo {...item.video} />
       ) : (
@@ -171,8 +167,6 @@ export function ServiceStack() {
     });
   }, [index]);
 
-  useEffect(() => () => setDragging(false), []);
-
   // The first time the stack comes into view, nudge the front card to show it can be swiped.
   const [peek, setPeek] = useState(false);
   useEffect(() => {
@@ -212,44 +206,40 @@ export function ServiceStack() {
       }}
       className="mt-4 rounded-[20px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand md:hidden"
     >
-      {/* Indicators + counter */}
-      <div className="flex items-center justify-between gap-4">
-        <ul className="flex items-center gap-2 [contain:layout]" aria-label="Choose a service">
-          {serviceCards.map((s, i) => (
-            <li key={s.slug}>
-              <button
-                type="button"
-                onClick={() => jumpTo(i)}
-                aria-label={`Show ${s.title}`}
-                aria-current={i === index ? "true" : undefined}
-                className="flex h-11 cursor-pointer items-center px-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-              >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "block h-1.5 rounded-full transition-[width,background-color] duration-200 motion-reduce:transition-none",
-                    i === index ? "w-6 bg-[#1D4ED8]" : "w-1.5 bg-[#CBD5E1]",
-                  )}
-                />
-              </button>
-            </li>
-          ))}
-        </ul>
-        <p className="text-[13px] text-muted tabular-nums" aria-hidden="true">
-          {index + 1} / {n}
-        </p>
-      </div>
-
       <SwipeHint />
 
       {/* Stack: 32px on top for the two cards peeking out behind the front one. */}
-      <div ref={stackRef} data-stack className="relative pt-8" style={{ height: height ? height + 32 : 500 }}>
+      {/* overscroll-x-none: a sideways swipe never moves the page. */}
+      <div ref={stackRef} data-stack className="relative overscroll-x-none pt-8" style={{ height: height ? height + 32 : 500 }}>
         {serviceCards.map((item, i) => (
           <StackCard key={item.slug} pos={(i - index + n) % n} dir={dir} simple={simple} pull={pull} height={height} peek={peek} onSwipe={go}>
             {CONTENTS[i]}
           </StackCard>
         ))}
       </div>
+
+      {/* Indicators under the front card. The active one is a long blue pill. */}
+      <ul data-dots className="mt-[3px] flex items-center justify-center gap-1" aria-label="Choose a service">
+        {serviceCards.map((s, i) => (
+          <li key={s.slug}>
+            <button
+              type="button"
+              onClick={() => jumpTo(i)}
+              aria-label={`Go to service ${i + 1} of ${n}`}
+              aria-current={i === index ? "true" : undefined}
+              className="flex h-8 cursor-pointer items-center px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            >
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "block h-1.5 rounded-full transition-[width,background-color] duration-200 motion-reduce:transition-none",
+                  i === index ? "w-6 bg-[#1D4ED8]" : "w-1.5 bg-[#CBD5E1]",
+                )}
+              />
+            </button>
+          </li>
+        ))}
+      </ul>
 
       {/* For screen readers and keyboards that do not send arrow keys here. */}
       <div className="sr-only">
@@ -361,7 +351,6 @@ function StackCard({
   }, [pos, dir, simple, settled, depth, x, zIndex]);
 
   function onDragEnd(_: unknown, info: PanInfo) {
-    setDragging(false);
     if (Math.abs(info.offset.x) > THROW_DISTANCE || Math.abs(info.velocity.x) > THROW_VELOCITY) {
       onSwipe(info.offset.x < 0 ? 1 : -1); // the only React update of the whole swipe
     } else {
@@ -394,7 +383,6 @@ function StackCard({
         }}
         onDragStart={() => {
           pull.jump(0);
-          setDragging(true);
         }}
         onDrag={(_, info) => {
           dragged.current = info.offset.x;
@@ -410,7 +398,7 @@ function StackCard({
           front ? "cursor-grab shadow-[0_12px_28px_rgba(11,27,63,0.12)] active:cursor-grabbing" : "shadow-[0_2px_6px_rgba(11,27,63,0.06)]",
         )}
       >
-        <FrontCard value={front}>{children}</FrontCard>
+        <CardPos value={pos}>{children}</CardPos>
       </motion.article>
     </motion.div>
   );

@@ -58,7 +58,7 @@
   }
 }
 
-/* The floating chat and back-to-top buttons are hidden while the phone menu is open. */
+/* The floating buttons are hidden while the phone menu is open (it has its own Close button). */
 html[data-menu-open] .floating-action {
   visibility: hidden;
 }
@@ -69,10 +69,23 @@ html:has(dialog[open]) .menu-fab {
   opacity: 0;
 }
 
-/* The floating buttons get out of the way while a service card is being swiped. */
-html[data-stack-dragging] .floating-action {
-  opacity: 0 !important;
-  pointer-events: none;
+/* Placeholder in a video box until its poster has loaded: a slow pulse, still with reduced motion. */
+.media-skeleton {
+  background: #1b2c55;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .media-skeleton {
+    animation: media-skeleton 1.4s ease-in-out infinite;
+  }
+}
+@keyframes media-skeleton {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
 }
 
 /* The arrow in "Swipe to see more" nudges left and right. */

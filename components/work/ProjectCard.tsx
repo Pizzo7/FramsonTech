@@ -11,8 +11,8 @@ import { ScrollVideo } from "@/components/ui/ScrollVideo";
  * Project card (tilts towards the mouse for depth): edge-to-edge 16:9 thumbnail on navy, then title, description
  * and a footer row ("View project" + optional live-demo globe button).
  *
- * A project with a video plays it by itself when scrolled to (ScrollVideo); tapping
- * it pauses. A project without one shows its picture, and tapping opens the popup.
+ * A project with a video plays it by itself when scrolled to (ScrollVideo, no
+ * controls). Tapping the picture or video opens the popup.
  */
 export function ProjectCard({
   project: p,
@@ -39,24 +39,23 @@ export function ProjectCard({
       {/* Thumbnail: 16:9, edge to edge, on navy. Cropping per project (thumbFit / thumbPosition). */}
       <div className="relative aspect-video w-full shrink-0 bg-navy">
         {p.video ? (
-          <ScrollVideo fill src={p.video} poster={p.poster} label={`${p.name} video`} fit={p.thumbFit === "contain" ? "contain" : "cover"} position={pos} />
+          <ScrollVideo fill src={p.video} poster={p.poster} label={`${p.name} video`} fit={p.thumbFit === "contain" ? "contain" : "cover"} position={pos} sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" />
         ) : (
-          <button
-            type="button"
-            onClick={onOpen}
-            aria-label={`Open ${p.name}`}
-            className="absolute inset-0 block cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
-          >
-            <Image
-              src={p.poster}
-              alt={`${p.name} screens`}
-              fill
-              sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
-              className={fit}
-              style={{ objectPosition: pos }}
-            />
-          </button>
+          <Image
+            src={p.poster}
+            alt={`${p.name} screens`}
+            fill
+            sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
+            className={fit}
+            style={{ objectPosition: pos }}
+          />
         )}
+        <button
+          type="button"
+          onClick={onOpen}
+          aria-label={`Open ${p.name}`}
+          className="absolute inset-0 z-10 block cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
+        />
       </div>
 
       {/* Text */}

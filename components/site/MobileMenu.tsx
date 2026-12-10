@@ -1,62 +1,35 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useDragControls, useReducedMotion, type PanInfo } from "motion/react";
-import { Menu, X } from "lucide-react";
+import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { MobileMenuContent, type NavLink } from "./MobileMenuContent";
-
-/** Which side the menu comes from: the header hamburger or the floating button. */
-export type MenuOrigin = "top" | "bottom";
+import type { MenuOrigin } from "./menuStore";
 
 /** Swipe the menu back this far (px), or flick it, to close it. */
 const CLOSE_DISTANCE = 80;
 const CLOSE_VELOCITY = 400;
 
-/** Form fields that bring up the on-screen keyboard (or a picker). */
-const TEXT_FIELDS =
-  'input:not([type="checkbox"],[type="radio"],[type="button"],[type="submit"],[type="reset"],[type="range"],[type="file"],[type="color"]), textarea, select, [contenteditable="true"]';
-
-const subscribeFocus = (onChange: () => void) => {
-  document.addEventListener("focusin", onChange);
-  document.addEventListener("focusout", onChange);
-  return () => {
-    document.removeEventListener("focusin", onChange);
-    document.removeEventListener("focusout", onChange);
-  };
-};
-/** True while someone is typing in a form. */
-const useTyping = () =>
-  useSyncExternalStore(
-    subscribeFocus,
-    () => !!document.activeElement?.matches(TEXT_FIELDS),
-    () => false,
-  );
-
 /**
- * Phone and tablet menu (below 1024px): the round floating button at the
- * bottom-left, and the one menu panel. Opened from the header it slides down
- * from the top; opened from the floating button it slides up as a bottom sheet.
+ * Phone and tablet menu (below 1024px): the one menu panel. Opened from the header
+ * it slides down from the top; opened from the floating menu button (MenuButton)
+ * it slides up as a bottom sheet.
  * It always leaves the way it came.
  */
 export function MobileMenu({
   open,
   origin,
-  onOpen,
   onClose,
   links,
   isActive,
 }: {
   open: boolean;
   origin: MenuOrigin;
-  /** The floating button was pressed. */
-  onOpen: (opener: HTMLElement) => void;
   onClose: () => void;
   links: NavLink[];
   isActive: (href: string) => boolean;
 }) {
-  const typing = useTyping();
-  const hidden = open || typing;
   const panelRef = useRef<HTMLDivElement>(null);
 
   // While open: lock the page, hide the floating buttons, keep focus inside, Escape closes.
@@ -90,27 +63,6 @@ export function MobileMenu({
 
   return (
     <>
-      {/* `menu-fab` is also hidden while a popup is open (globals.css). */}
-      <motion.button
-        type="button"
-        onClick={(e) => onOpen(e.currentTarget)}
-        whileTap={{ scale: 0.94 }}
-        aria-label="Open menu"
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-controls={open ? "mobile-menu" : undefined}
-        data-menu-fab
-        className={cn(
-          "menu-fab floating-action fixed bottom-[calc(16px+env(safe-area-inset-bottom,0px))] left-4 z-30 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-navy text-white shadow-[0_6px_18px_rgba(11,27,63,0.25)] duration-180 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand lg:hidden",
-          // Visibility is only delayed on the way out, so the button can take focus as soon as it returns.
-          hidden
-            ? "invisible translate-y-3 opacity-0 transition-[opacity,translate,visibility] motion-reduce:translate-y-0"
-            : "visible translate-y-0 opacity-100 transition-[opacity,translate]",
-        )}
-      >
-        <Menu aria-hidden="true" className="h-5 w-5" />
-      </motion.button>
-
       <AnimatePresence>
         {open && (
           <motion.div
