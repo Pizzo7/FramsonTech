@@ -60,19 +60,19 @@ const CONTENTS = serviceCards.map((item) => (
       <CardVideo {...item.video} />
     </div>
     <div className="flex flex-col p-5">
-      <h3 className="mb-2 text-[22px] leading-7 font-bold tracking-tight text-navy">{item.title}</h3>
-      <p className="mb-3 line-clamp-2 text-base leading-6 text-muted">{item.summary}</p>
-      <ul className="flex flex-col gap-2">
+      <h3 className="mb-1.5 text-[20px] leading-[26px] font-bold tracking-tight text-navy">{item.title}</h3>
+      <p className="mb-3 line-clamp-2 text-[15px] leading-[22px] text-muted">{item.summary}</p>
+      <ul className="flex flex-col gap-1.5">
         {item.points.map((p) => (
           <li key={p} className="flex items-center gap-2.5 text-[15px] leading-[22px] text-navy">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-tint text-brand">
+            <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-tint text-brand">
               <Icon name="check" className="h-3 w-3" />
             </span>
             <span>{p}</span>
           </li>
         ))}
       </ul>
-      <div className="mt-3 border-t border-[#E2E8F0] pt-3">
+      <div className="mt-4 border-t border-[#E2E8F0] pt-3.5">
         <Link
           href={`/services#${item.slug}`}
           draggable={false}

@@ -95,7 +95,7 @@ export const services: Service[] = [
     poster: "/services/web-apps.jpg",
     videoLabel: "Web apps and custom software preview",
     card: {
-      summary: "Dashboards, portals and booking systems, built around how your business works.",
+      summary: "Dashboards, portals and booking systems built around your business.",
       points: ["Inventory and sales", "Customer management", "Dashboards"],
     },
   },
@@ -123,7 +123,7 @@ export const services: Service[] = [
     poster: "/services/ai-automation.jpg",
     videoLabel: "AI and business automation preview",
     card: {
-      summary: "We find the work your team repeats every day and turn it into a simple automated system.",
+      summary: "We turn the work your team repeats every day into simple automated systems.",
       points: [
         "Paper and manual work to digital",
         "Automated tasks, reminders, reports",

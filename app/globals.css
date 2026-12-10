@@ -193,11 +193,11 @@ html:has(dialog[open]) .menu-fab {
 }
 
 /* Service cards: browsers without subgrid keep titles in line with a
-   two-line minimum height (see ServiceImageCards). */
+   one-line minimum height (see ServiceImageCards). */
 @supports not (grid-template-rows: subgrid) {
   @media (min-width: 1024px) {
     .svc-title {
-      min-height: calc(2 * 28px + 24px);
+      min-height: calc(26px + 20px);
     }
   }
 }
