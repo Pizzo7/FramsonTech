@@ -43,7 +43,7 @@ export default function ServicesPage() {
             key={s.slug}
             id={s.slug}
             aria-labelledby={`${s.slug}-title`}
-            className={cn("scroll-mt-[8.5rem] py-10 md:py-12 lg:py-14", i % 2 === 1 ? "bg-surface" : "bg-white")}
+            className={cn("scroll-mt-[calc(var(--header-h)+16px)] py-10 md:py-12 lg:py-14", i % 2 === 1 ? "bg-surface" : "bg-white")}
           >
             <Container>
               {/* Mobile: video first, then text. Desktop: two equal columns, video side alternates. */}

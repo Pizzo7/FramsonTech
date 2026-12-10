@@ -1,9 +1,15 @@
 @import "tailwindcss";
 @import "./theme.css";
 
-/* Height of the fixed site header. Pages use it for their top spacing. */
+/* Space the floating header takes up: its distance from the top plus its height.
+   Phones 8px + 60px; from 1024px 12px + 72px. Pages use it for their top spacing. */
 :root {
-  --header-h: 64px;
+  --header-h: 68px;
+}
+@media (min-width: 64rem) {
+  :root {
+    --header-h: 84px;
+  }
 }
 
 @layer base {
@@ -25,27 +31,21 @@
     border-radius: 6px;
   }
   [id] {
-    scroll-margin-top: 6rem;
+    scroll-margin-top: calc(var(--header-h) + 16px);
   }
 }
 
 /*
- * Shared top spacing for the first section of every page:
- * header height + 24px (mobile) / 28px (md) / 32px (lg); bottom 32px, 48px on desktop.
+ * Shared top spacing for the first section of every page: 24px clear of the
+ * floating header; bottom 32px, 48px on desktop.
  */
 @layer components {
   .page-top {
-    padding-top: calc(var(--header-h) + 1.5rem);
+    padding-top: calc(var(--header-h) + 24px);
     padding-bottom: 2rem;
-  }
-  @media (min-width: 48rem) {
-    .page-top {
-      padding-top: calc(var(--header-h) + 1.75rem);
-    }
   }
   @media (min-width: 64rem) {
     .page-top {
-      padding-top: calc(var(--header-h) + 2rem);
       padding-bottom: 3rem;
     }
   }
@@ -56,6 +56,11 @@
   main > :last-child {
     padding-bottom: 96px;
   }
+}
+
+/* The floating chat and back-to-top buttons are hidden while the phone menu is open. */
+html[data-menu-open] .floating-action {
+  visibility: hidden;
 }
 
 /* The floating buttons get out of the way while a service card is being swiped. */

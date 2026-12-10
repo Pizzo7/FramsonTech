@@ -59,7 +59,7 @@ export const home = {
 export const services = serviceList.map((s) => ({
   slug: s.id,
   tabLabel: s.tabLabel,
-  icon: s.icon,
+  icon: s.siteIcon,
   title: s.name,
   shortTitle: s.name,
   summary: s.summary,
@@ -225,6 +225,7 @@ export const headerNav = [
   { label: "Home", href: "/" },
   { label: "Services", href: "/services" },
   { label: "Work", href: "/work" },
+  { label: "CV Builder", href: "/cv-builder" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
