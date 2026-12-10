@@ -8,8 +8,7 @@ import { services } from "@/config/services";
 import { contactInfo } from "@/config/contact";
 import { cn } from "@/lib/cn";
 import { CtaButton } from "@/components/ui/CtaButton";
-import { SERVICE_ICONS } from "./serviceIcons";
-import { cvBuilderLink, CvPricePill } from "./cvBuilderLink";
+import { cvBuilderLink } from "./cvBuilderLink";
 
 /** Drag the sheet down this far (px), or flick it, to close it. */
 const CLOSE_DISTANCE = 100;
@@ -208,7 +207,6 @@ function Links({ links, isActive, onNavigate }: { links: NavLink[]; isActive: (h
     );
   const sub =
     "flex min-h-12 items-center gap-3 rounded-xl px-4 py-1.5 text-[15px] font-semibold text-navy hover:bg-[#F4F8FF] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1D4ED8]";
-  const icon = "flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#F4F8FF] text-[#1D4ED8]";
 
   return (
     <nav aria-label="Mobile">
@@ -243,29 +241,17 @@ function Links({ links, isActive, onNavigate }: { links: NavLink[]; isActive: (h
               </button>
               {expanded && (
                 <ul id="mobile-services" className="pb-2">
-                  {services.map((s) => {
-                    const Icon = SERVICE_ICONS[s.icon];
-                    return (
-                      <li key={s.id}>
-                        <Link href={s.href} onClick={onNavigate} className={sub}>
-                          <span className={icon}>
-                            <Icon aria-hidden="true" className="h-[18px] w-[18px]" />
-                          </span>
-                          {s.name}
-                        </Link>
-                      </li>
-                    );
-                  })}
+                  {services.map((s) => (
+                    <li key={s.id}>
+                      <Link href={s.href} onClick={onNavigate} className={sub}>
+                        {s.name}
+                      </Link>
+                    </li>
+                  ))}
                   <li aria-hidden="true" className="mx-4 my-1.5 h-px bg-[#E2E8F0]" />
                   <li>
                     <Link href={cvBuilderLink.href} onClick={onNavigate} className={sub}>
-                      <span className={icon}>
-                        <cvBuilderLink.Icon aria-hidden="true" className="h-[18px] w-[18px]" />
-                      </span>
                       {cvBuilderLink.label}
-                      <span className="ml-auto flex">
-                        <CvPricePill />
-                      </span>
                     </Link>
                   </li>
                   <li>

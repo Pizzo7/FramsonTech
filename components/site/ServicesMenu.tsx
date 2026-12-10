@@ -6,8 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { services } from "@/config/services";
 import { cn } from "@/lib/cn";
-import { SERVICE_ICONS } from "./serviceIcons";
-import { cvBuilderLink, CvPricePill } from "./cvBuilderLink";
+import { cvBuilderLink } from "./cvBuilderLink";
 import { navLinkClass, NavBar } from "./NavBar";
 
 /** Feels instant, but ignores a pointer that is only flying past. */
@@ -202,22 +201,14 @@ export function ServicesMenu({ open, setOpen, active }: { open: boolean; setOpen
               className="origin-top-left rounded-[14px] border border-[#E2E8F0] bg-white p-2 shadow-[0_10px_28px_rgba(11,27,63,0.10)]"
             >
               <div ref={menu} id={menuId} role="menu" aria-label="Services" onKeyDown={onMenuKey}>
-                {services.map((s) => {
-                  const Icon = SERVICE_ICONS[s.icon];
-                  return (
-                    <Link key={s.id} href={s.href} role="menuitem" tabIndex={-1} onClick={close} className={rowClass}>
-                      <Icon aria-hidden="true" className={iconClass} />
-                      <span className={nameClass}>{s.name}</span>
-                    </Link>
-                  );
-                })}
+                {services.map((s) => (
+                  <Link key={s.id} href={s.href} role="menuitem" tabIndex={-1} onClick={close} className={rowClass}>
+                    <span className={nameClass}>{s.name}</span>
+                  </Link>
+                ))}
                 {divider}
                 <Link href={cvBuilderLink.href} role="menuitem" tabIndex={-1} onClick={close} className={rowClass}>
-                  <cvBuilderLink.Icon aria-hidden="true" className={iconClass} />
                   <span className={nameClass}>{cvBuilderLink.label}</span>
-                  <span className="ml-auto flex">
-                    <CvPricePill />
-                  </span>
                 </Link>
                 {divider}
                 <Link href="/services" role="menuitem" tabIndex={-1} onClick={close} className={cn(rowClass, "justify-between text-sm font-semibold text-[#1D4ED8]")}>
