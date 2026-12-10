@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue, type PanInfo } from "motion/react";
@@ -55,25 +54,10 @@ function CardVideo(video: { src: string; poster: string; label: string }) {
  * What is inside each card. Built once: it never changes, so a swipe does not
  * make React redo it. (Cards behind are `inert`, so their links cannot be used.)
  */
-const CONTENTS = serviceCards.map((item, i) => (
+const CONTENTS = serviceCards.map((item) => (
   <div key={item.slug} data-content className="flex flex-col">
     <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-navy">
-      {item.video ? (
-        <CardVideo {...item.video} />
-      ) : (
-        <Image
-          src={item.image.src}
-          alt={item.image.alt}
-          fill
-          sizes="(max-width: 768px) 92vw, 380px"
-          placeholder="blur"
-          blurDataURL={item.image.blurDataURL}
-          loading={i === 0 ? "eager" : "lazy"}
-          fetchPriority={i === 0 ? "high" : "low"}
-          draggable={false}
-          className="object-cover"
-        />
-      )}
+      <CardVideo {...item.video} />
     </div>
     <div className="flex flex-col p-5">
       <h3 className="text-xl leading-snug font-bold tracking-tight text-navy">{item.title}</h3>

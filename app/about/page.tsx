@@ -59,8 +59,7 @@ export default function AboutPage() {
       {/* 1. Intro */}
       <section aria-labelledby="about-title" className="pt-[calc(var(--header-h)+24px)]">
         <div className={cn(container, "text-center")}>
-          {filled(about.label) && <p className="text-[13px] font-semibold tracking-[0.08em] text-[#1D4ED8] uppercase">{about.label}</p>}
-          <h1 id="about-title" className="mx-auto mt-3 max-w-[760px] text-[30px] leading-[1.15] font-bold tracking-tight text-balance text-[#0B1B3F] md:text-[40px]">
+          <h1 id="about-title" className="mx-auto max-w-[760px] text-[30px] leading-[1.15] font-bold tracking-tight text-balance text-[#0B1B3F] md:text-[40px]">
             {about.heading}
           </h1>
           {filled(about.intro) && <p className="mx-auto mt-4 max-w-[640px] text-lg leading-relaxed text-pretty text-[#475569]">{about.intro}</p>}

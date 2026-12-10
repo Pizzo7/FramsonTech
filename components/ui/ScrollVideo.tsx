@@ -34,8 +34,8 @@ function freeSlot(id: symbol) {
  * a pulsing skeleton until the poster loads → the poster → the video, faded in
  * on top once it can play. If anything goes wrong the poster simply stays.
  *
- * - The video file is only attached within 600px of the screen, and dropped
- *   again beyond 1200px.
+ * - The video file is only attached within 600px of the screen (just its first
+ *   few KB), downloaded in full once it is on screen, and dropped beyond 1200px.
  * - It plays when both "visible" (at least `playRatio` on screen) and "ready"
  *   (canplay) are true, whichever comes last. A refused or interrupted play() is
  *   tried again on the next canplay, the next time it comes into view, and on
@@ -94,6 +94,8 @@ export function ScrollVideo({
 
   const [near, setNear] = useState(false);
   const [visible, setVisible] = useState(false);
+  /** Any part of it on screen (the whole file is only downloaded then). */
+  const [onScreen, setOnScreen] = useState(false);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [refused, setRefused] = useState(false);
@@ -144,6 +146,7 @@ export function ScrollVideo({
         }
         wasVisible.current = now;
         setVisible(now);
+        setOnScreen(e.isIntersecting);
       },
       { threshold: [0, playRatio, 1] },
     );
@@ -169,16 +172,16 @@ export function ScrollVideo({
   }, [retry]);
 
   // Attach the file when near, drop it when far away (or after a failure).
+  // Near but not yet on screen, only its first few KB (size, length) are fetched.
   const wantFile = mayLoad && near && !failed;
   useEffect(() => {
     const v = video.current;
     if (!v) return;
     if (wantFile) {
       if (v.getAttribute("src") === src) return;
-      v.preload = "auto";
+      v.preload = "metadata";
       v.src = src;
-      const timer = setTimeout(() => !everReady.current && fail(), READY_TIMEOUT);
-      return () => clearTimeout(timer);
+      return;
     }
     if (v.hasAttribute("src")) {
       v.pause();
@@ -186,7 +189,18 @@ export function ScrollVideo({
       v.preload = "none";
       v.load(); // frees the memory; fires "emptied"
     }
-  }, [wantFile, src, fail]);
+  }, [wantFile, src]);
+
+  // On screen: download the rest. Not ready within 8s: back to the poster.
+  const wantFull = wantFile && onScreen;
+  useEffect(() => {
+    const v = video.current;
+    if (!v || !wantFull) return;
+    v.preload = "auto";
+    if (everReady.current) return;
+    const timer = setTimeout(() => !everReady.current && fail(), READY_TIMEOUT);
+    return () => clearTimeout(timer);
+  }, [wantFull, fail]);
 
   // Another video stopped: maybe this one may play now.
   useEffect(() => {
@@ -271,7 +285,7 @@ export function ScrollVideo({
           setKick((k) => k + 1);
         }}
         // Stalling before it was ever ready counts as a failure; once playing, the last frame just stays.
-        onStalled={() => !everReady.current && fail()}
+        onStalled={() => wantFull && !everReady.current && fail()}
         onError={(e) => e.currentTarget.hasAttribute("src") && fail()}
         onEmptied={() => {
           everReady.current = false;

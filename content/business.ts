@@ -74,8 +74,7 @@ export const serviceCards = serviceList.map((s) => ({
   title: s.name,
   summary: s.card.summary,
   points: s.card.points,
-  image: s.card.image,
-  video: s.card.video,
+  video: { src: s.video, poster: s.poster, label: s.videoLabel },
 }));
 
 /** Demo of the CV Builder flow (home promo + CV Builder page). */

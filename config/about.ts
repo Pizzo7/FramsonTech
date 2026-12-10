@@ -3,7 +3,6 @@
  * is hidden.
  */
 export const about = {
-  label: "ABOUT FRAMSON",
   heading: "Technology that helps your business build, automate and grow.",
   intro: "Framson Technologies is a technology company in Accra, Ghana. We build websites, software and apps, set up networks, and keep your computers running.",
   whoWeAre: {
