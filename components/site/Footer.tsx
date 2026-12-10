@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { business, services, nav, visibleProducts } from "@/content/business";
+import { business } from "@/content/business";
+import { footerColumns, footerLegal } from "@/config/footer";
 import { Wordmark } from "@/components/site/Wordmark";
 import { Icon } from "@/components/ui/Icon";
 import { Container } from "@/components/ui/Section";
@@ -22,38 +23,22 @@ export function Footer() {
           <p className="mt-3 text-sm font-semibold text-white">{business.tagline}</p>
         </div>
 
-        <div>
-          <h2 className="text-sm font-semibold text-white">Services</h2>
-          <ul className="mt-4 space-y-3 text-sm">
-            {services.map((s) => (
-              <li key={s.slug}>
-                <Link href={`/services#${s.slug}`} className="transition hover:text-white">
-                  {s.shortTitle}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div>
-          <h2 className="text-sm font-semibold text-white">Company</h2>
-          <ul className="mt-4 space-y-3 text-sm">
-            {nav.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className="transition hover:text-white">
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-            {visibleProducts.map((p) => (
-              <li key={p.id}>
-                <Link href={p.href} className="transition hover:text-white">
-                  {p.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+        {footerColumns.map((column) => (
+          <div key={column.heading}>
+            <h2 className="text-sm font-semibold text-white">{column.heading}</h2>
+            <ul className="mt-4 space-y-3 text-sm">
+              {column.links
+                .filter((link) => link.show !== false)
+                .map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className="transition hover:text-white">
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        ))}
 
         <div className="md:pr-20 xl:pr-0">
           <h2 className="text-sm font-semibold text-white">Get in touch</h2>
@@ -63,16 +48,22 @@ export function Footer() {
                 href={contact.whatsapp.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 transition hover:text-white"
+                className="inline-flex items-start gap-2 transition hover:text-white"
               >
-                <Icon name="whatsapp" className="h-4 w-4 text-white/60" />
-                WhatsApp {contact.whatsapp.display}
+                <Icon name="whatsapp" className="mt-0.5 h-4 w-4 shrink-0 text-white/60" />
+                <span>
+                  <span className="block text-xs text-white/60">WhatsApp</span>{" "}
+                  <span className="block whitespace-nowrap">{contact.whatsapp.display}</span>
+                </span>
               </a>
             </li>
             <li>
-              <a href={contact.phone.href} className="inline-flex items-center gap-2 transition hover:text-white">
-                <Icon name="phone" className="h-4 w-4 text-white/60" />
-                {contact.phone.display}
+              <a href={contact.phone.href} className="inline-flex items-start gap-2 transition hover:text-white">
+                <Icon name="phone" className="mt-0.5 h-4 w-4 shrink-0 text-white/60" />
+                <span>
+                  <span className="block text-xs text-white/60">Phone</span>{" "}
+                  <span className="block whitespace-nowrap">{contact.phone.display}</span>
+                </span>
               </a>
             </li>
             {contact.email && (
@@ -133,21 +124,13 @@ export function Footer() {
             © {YEAR} {business.name}. All rights reserved.
           </p>
           <ul className="flex flex-wrap gap-x-5 gap-y-2 pr-20 xl:pr-0">
-            <li>
-              <Link href="/privacy" className="hover:text-white">
-                Privacy Policy
-              </Link>
-            </li>
-            <li>
-              <Link href="/terms" className="hover:text-white">
-                Terms
-              </Link>
-            </li>
-            <li>
-              <Link href="/refund-policy" className="hover:text-white">
-                Refund Policy
-              </Link>
-            </li>
+            {footerLegal.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className="hover:text-white">
+                  {link.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </Container>
       </div>

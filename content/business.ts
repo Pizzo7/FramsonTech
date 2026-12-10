@@ -233,15 +233,6 @@ export const headerNav = [
 /** The one button in the header. */
 export const headerCta = { label: "Start a Project", href: "/contact" };
 
-/** Links in the footer "Company" column. */
-export const nav = [
-  { label: "Services", href: "/services" },
-  { label: "Work", href: "/work" },
-  { label: "About", href: "/about" },
-  { label: "Pricing", href: "/pricing" },
-  { label: "Contact", href: "/contact" },
-];
-
 export function formatGhs(amount: number) {
   return `GHS ${amount.toLocaleString("en-GH", { minimumFractionDigits: 0 })}`;
 }
