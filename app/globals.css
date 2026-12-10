@@ -51,6 +51,19 @@
   }
 }
 
+/* Phones: extra room under the last section so the floating buttons can clear it. */
+@media (max-width: 767px) {
+  main > :last-child {
+    padding-bottom: 96px;
+  }
+}
+
+/* The floating buttons get out of the way while a service card is being swiped. */
+html[data-stack-dragging] .floating-action {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
 /* Header fades in on first load (short and subtle). */
 .header-in {
   animation: header-in 0.3s ease-out both;

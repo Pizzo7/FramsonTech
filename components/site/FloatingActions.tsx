@@ -47,7 +47,7 @@ export function FloatingActions() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.9 }}
             transition={{ duration: 0.2 }}
-            className="fixed right-[28px] bottom-[calc(92px+env(safe-area-inset-bottom,0px))] z-40 flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-navy shadow-[0_4px_12px_rgba(11,27,63,0.2)] transition hover:scale-105 hover:text-chat sm:right-[30px] sm:bottom-[calc(96px+env(safe-area-inset-bottom,0px))]"
+            className="floating-action fixed right-5 bottom-[calc(76px+env(safe-area-inset-bottom,0px))] z-40 flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-navy shadow-[0_4px_12px_rgba(11,27,63,0.2)] transition hover:scale-105 hover:text-chat md:right-[30px] md:bottom-[calc(96px+env(safe-area-inset-bottom,0px))] md:h-11 md:w-11"
             aria-label="Back to top"
           >
             <Icon name="arrow" className="h-5 w-5 -rotate-90" />
@@ -262,7 +262,7 @@ function ChatAssistant({ open, setOpen }: { open: boolean; setOpen: (v: boolean)
         aria-expanded={open}
         aria-label="Chat with us"
         aria-haspopup="dialog"
-        className="fixed right-6 bottom-[calc(24px+env(safe-area-inset-bottom,0px))] z-50 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-chat text-white shadow-[0_4px_12px_rgba(11,27,63,0.2)] transition duration-200 hover:scale-105 hover:bg-chat-hover sm:h-14 sm:w-14"
+        className="floating-action fixed right-4 bottom-[calc(16px+env(safe-area-inset-bottom,0px))] z-50 flex h-12 w-12 items-center justify-center rounded-full bg-chat text-white shadow-[0_4px_12px_rgba(11,27,63,0.2)] transition duration-200 hover:scale-105 hover:bg-chat-hover md:right-6 md:bottom-[calc(24px+env(safe-area-inset-bottom,0px))] md:h-14 md:w-14"
       >
         <Icon name={open ? "close" : "chat"} className="h-6 w-6" />
       </button>
