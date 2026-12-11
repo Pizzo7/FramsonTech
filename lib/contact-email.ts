@@ -1,6 +1,7 @@
 import "server-only";
 import type { z } from "zod";
 import type { contactSchema } from "@/lib/contact-schema";
+import { business } from "@/content/business";
 
 type Enquiry = z.output<typeof contactSchema>;
 
@@ -34,6 +35,11 @@ ${rows.map(([k, v]) => `<tr><td style="padding:4px 16px 4px 0;color:#475569">${k
 
 const SITE_LABEL = "www.framsontech.com";
 const SITE_URL = "https://www.framsontech.com";
+/**
+ * Logo for the top of the automatic reply. A PNG (Gmail blocks SVG), on the exact
+ * www host from the site URL setting, because some email apps do not follow redirects.
+ */
+const LOGO_URL = new URL("/email/framson-logo.png", business.siteUrl).href;
 
 /**
  * Automatic reply to the visitor. Wording as approved by the owner; do not add
@@ -57,6 +63,9 @@ export function autoReplyEmail(service: string) {
 <body style="margin:0;padding:0;background:#FFFFFF">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF"><tr><td align="center" style="padding:24px 16px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;font-family:Arial,Helvetica,sans-serif;color:#0B1B3F">
+<tr><td style="padding:0 0 24px">
+<img src="${LOGO_URL}" width="120" height="auto" alt="Framson Technologies" style="display:block;border:0;outline:none;text-decoration:none;width:120px;height:auto;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;line-height:24px;color:#0B1B3F">
+</td></tr>
 <tr><td>
 ${p(greeting)}
 ${para.map((s) => p(escapeHtml(s))).join("\n")}
