@@ -19,7 +19,8 @@ import { CvSchema, LIMITS, cvToPlainText, emptyCv, getAtPath, type Cv, type Sugg
  */
 
 export type RefineResult = {
-  mode: "ai" | "basic";
+  /** "failed": the AI did not work, so this is the person's own CV with no suggestions. */
+  mode: "ai" | "basic" | "failed";
   cv: Cv;
   suggestions: Suggestion[];
   /** Plain-English notes for the user, e.g. "We could not tell which job this line belongs to." */
@@ -344,6 +345,16 @@ export function basicParse(text: string): { cv: Cv; flags: string[] } {
   cv.refereesOnRequest = cv.referees.length === 0;
   flags.push("Basic mode: please check each section. Job titles, employers and dates may need to be put in the right boxes.");
   return { cv: CvSchema.parse(cv), flags };
+}
+
+/**
+ * When the AI fails or declines: the person's own CV with no suggestions, so
+ * they can still edit it themselves. An upload is split into sections by the
+ * simple parser; a guided-form CV is returned exactly as typed.
+ */
+export function originalOnly(input: { text: string } | { cv: Cv }): RefineResult {
+  const { cv, flags } = "text" in input ? basicParse(input.text) : { cv: input.cv, flags: [] as string[] };
+  return { mode: "failed", cv, suggestions: [], flags };
 }
 
 function basicRefine(input: { text: string } | { cv: Cv }): RefineResult {
