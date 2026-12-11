@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { cvFileName, emptyCv, type Cv, type Suggestion } from "@/lib/cv/schema";
 import { StepBar } from "./StepBar";
+import { CONSENT_VERSION } from "@/lib/cv/consent";
 import { UploadStep } from "./UploadStep";
 import { GuidedForm } from "./GuidedForm";
 import { RefineStep } from "./RefineStep";
@@ -68,7 +69,8 @@ function Builder({ priceLabel }: { priceLabel: string }) {
     setBusy(true);
     setError(null);
     try {
-      const r = await postJson<RefineResponse>("/api/cv/refine", body);
+      // Only called after the person ticked the consent box; the server refuses the call without it.
+      const r = await postJson<RefineResponse>("/api/cv/refine", { ...body, consent: true, consentVersion: CONSENT_VERSION });
       // The refine step starts from the improved CV; the original is kept for Compare / Restore.
       const improved = r.mode === "failed" ? r.cv : applySuggestions(r.cv, r.suggestions);
       setDraft((d) => ({ ...d, cv: improved, baseCv: r.cv, suggestions: r.suggestions, decisions: {}, mode: r.mode, flags: r.flags, fileName: fileName ?? d.fileName }));

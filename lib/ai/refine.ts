@@ -1,7 +1,6 @@
 import "server-only";
-import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import * as z from "zod";
+import { MODELS, aiConfigured, generateObject } from "@/lib/ai/provider";
 import { CvSchema, LIMITS, cvToPlainText, emptyCv, getAtPath, type Cv, type Suggestion } from "@/lib/cv/schema";
 
 /**
@@ -27,7 +26,7 @@ export type RefineResult = {
   flags: string[];
 };
 
-const MODEL = "claude-opus-5-5";
+export { AiRefusedError, aiConfigured } from "@/lib/ai/provider";
 
 /* ------------------------------------------------------------------ */
 /* Schema the model fills in (no length limits here: those are applied  */
@@ -195,10 +194,6 @@ function fitToSchema(raw: z.infer<typeof AiCv>): Cv {
 /* Main entry                                                           */
 /* ------------------------------------------------------------------ */
 
-export function aiConfigured() {
-  return Boolean(process.env.ANTHROPIC_API_KEY);
-}
-
 /**
  * Refine a CV. Pass `text` (from an uploaded file) or `cv` (from the guided form).
  * Throws AiRefusedError if the model declines.
@@ -207,31 +202,20 @@ export async function refineCv(input: { text: string } | { cv: Cv }): Promise<Re
   if (!aiConfigured()) return basicRefine(input);
 
   const source = "text" in input ? input.text : cvToPlainText(input.cv);
-  const client = new Anthropic(); // reads ANTHROPIC_API_KEY from the environment
   const task =
     "text" in input
       ? "Here is the text of the person's CV, taken from their file. Fill in \"cv\" from it and suggest better wording."
       : "Here is the person's CV, typed into our form. Copy it into \"cv\" unchanged and suggest better wording.";
 
-  const message = await client.beta.messages.parse({
-    model: MODEL,
-    max_tokens: 16000,
-    thinking: { type: "adaptive" },
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
+  // Throws AiRefusedError if the model declines, or an error after one retry if the call fails.
+  const out = await generateObject({
+    model: MODELS.cv,
+    maxTokens: 16000,
+    timeoutMs: 90_000,
     system: RULES,
-    messages: [
-      {
-        role: "user",
-        content: `${task}\n\n<cv>\n${source.slice(0, LIMITS.aiText)}\n</cv>`,
-      },
-    ],
-    output_format: betaZodOutputFormat(AiOutput),
+    messages: [{ role: "user", content: `${task}\n\n<cv>\n${source.slice(0, LIMITS.aiText)}\n</cv>` }],
+    schema: AiOutput,
   });
-
-  if (message.stop_reason === "refusal") throw new AiRefusedError();
-  const out = message.parsed_output;
-  if (!out) throw new Error("AI returned no usable answer");
 
   const flags = out.flags.map((f) => f.slice(0, 300)).slice(0, 12);
   // Guided form: keep exactly what the person typed. Upload: use the model's structure, minus invented numbers.
@@ -240,12 +224,6 @@ export async function refineCv(input: { text: string } | { cv: Cv }): Promise<Re
   const { suggestions, dropped } = checkSuggestions(cv, out.suggestions);
   if (dropped.length) flags.push(`We skipped ${dropped.length} suggestion(s) that changed facts or numbers.`);
   return { mode: "ai", cv, suggestions, flags };
-}
-
-export class AiRefusedError extends Error {
-  constructor() {
-    super("The AI declined this request");
-  }
 }
 
 /* ------------------------------------------------------------------ */

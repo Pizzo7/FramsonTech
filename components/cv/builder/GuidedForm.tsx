@@ -1,8 +1,10 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { buttonClass } from "@/components/ui/Button";
+import { CONSENT_NEEDED } from "@/lib/cv/consent";
+import { ConsentBox, type ConsentBoxHandle } from "./ConsentBox";
 import { LIMITS, emptyEducation, emptyExperience, type Cv } from "@/lib/cv/schema";
 
 /**
@@ -29,6 +31,11 @@ export function GuidedForm({
   busy: boolean;
 }) {
   const [error, setError] = useState<string | null>(null);
+  // The AI step needs consent (unticked by default). "Skip AI, preview now" does not send anything.
+  const [consent, setConsent] = useState(false);
+  const [attention, setAttention] = useState(false);
+  const consentRef = useRef<ConsentBoxHandle>(null);
+  const consentId = useId();
   const set = (patch: Partial<Cv>) => onChange({ ...cv, ...patch });
   const setP = (patch: Partial<Cv["personal"]>) => onChange({ ...cv, personal: { ...cv.personal, ...patch } });
 
@@ -40,6 +47,16 @@ export function GuidedForm({
     }
     setError(null);
     next();
+  }
+
+  function refine() {
+    if (!consent) {
+      setError(CONSENT_NEEDED);
+      setAttention(true);
+      consentRef.current?.draw();
+      return;
+    }
+    go(onRefine);
   }
 
   return (
@@ -219,7 +236,22 @@ export function GuidedForm({
         </p>
       )}
 
-      <div className="mt-8 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+      <ConsentBox
+        ref={consentRef}
+        id={consentId}
+        checked={consent}
+        attention={attention}
+        className="mt-8"
+        onChange={(v) => {
+          setConsent(v);
+          if (v) {
+            setAttention(false);
+            if (error === CONSENT_NEEDED) setError(null);
+          }
+        }}
+      />
+
+      <div className="mt-6 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <button type="button" onClick={onBack} className={buttonClass("secondary")}>
           <Icon name="arrow" className="h-4 w-4 rotate-180" />
           {backLabel}
@@ -228,7 +260,13 @@ export function GuidedForm({
           <button type="button" onClick={() => go(onPreview)} disabled={busy} className={buttonClass("secondary")}>
             Skip AI, preview now
           </button>
-          <button type="button" onClick={() => go(onRefine)} disabled={busy} className={buttonClass("primary")}>
+          <button
+            type="button"
+            onClick={refine}
+            disabled={busy}
+            aria-disabled={!consent}
+            className={buttonClass("primary", "aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:translate-y-0 aria-disabled:hover:bg-brand")}
+          >
             {busy ? "Improving your wording…" : "Next: AI refine"}
             {!busy && <Icon name="arrow" className="h-4 w-4" />}
           </button>

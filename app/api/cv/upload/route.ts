@@ -1,11 +1,13 @@
 import { extractCvText } from "@/lib/cv/extract";
 import { LIMITS } from "@/lib/cv/schema";
+import { CONSENT_VERSION } from "@/lib/cv/consent";
 import { jsonError } from "@/lib/rate-limit";
 import { guard } from "@/lib/cv/api";
 
 /**
  * POST a CV file (form field "file"). Checks size and real file type on the
  * server, reads the text, and returns it. The file itself is never saved.
+ * Needs form fields consent=true and the current consentVersion, or the file is not read.
  */
 export async function POST(req: Request) {
   const g = guard(req, "upload", 20, 10);
@@ -18,7 +20,11 @@ export async function POST(req: Request) {
 
   let file: FormDataEntryValue | null = null;
   try {
-    file = (await req.formData()).get("file");
+    const form = await req.formData();
+    if (form.get("consent") !== "true" || form.get("consentVersion") !== CONSENT_VERSION) {
+      return jsonError(400, "consent_required", "Please tick the box to agree before we read your CV.", g.headers);
+    }
+    file = form.get("file");
   } catch {
     return jsonError(400, "bad_request", "We could not read the upload. Please try again.", g.headers);
   }

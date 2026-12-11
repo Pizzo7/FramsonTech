@@ -6,6 +6,9 @@ import { guard } from "@/lib/cv/api";
 import { TOO_MANY_MESSAGE, cvSessionId, editsLeft, refundEdit, reserveEdit, takeAiCall } from "@/lib/cv/ai-limits";
 import { CvSchema } from "@/lib/cv/schema";
 
+/** Room for one AI try and one retry (see lib/ai/provider.ts). */
+export const maxDuration = 130;
+
 const Body = z.object({
   cv: CvSchema,
   message: z.string().trim().min(1).max(AI_LIMITS.messageMaxChars),

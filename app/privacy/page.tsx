@@ -32,6 +32,11 @@ export default function PrivacyPage() {
       <ul>
         <li>While you build and preview, your draft is saved only on your own device (in your browser).</li>
         <li>
+          If you tick the box to use the AI step, we read the text of your CV file (we do not keep the file) and
+          send the text to Anthropic, our AI provider, to suggest better wording. We do not store this text on our
+          side or record it in our logs.
+        </li>
+        <li>
           When you pay, we store the content of your CV or cover letter, your email address (to send your receipt
           and download link) and your payment reference and status.
         </li>
@@ -61,6 +66,7 @@ export default function PrivacyPage() {
       <p>We only share what is needed with service providers who help us run the website:</p>
       <ul>
         <li>Paystack (payments)</li>
+        <li>Anthropic (AI wording suggestions in the CV builder, only after you agree)</li>
         <li>
           Our hosting and database providers <TBC>names to confirm, e.g. Supabase and the hosting company</TBC>
         </li>
@@ -89,8 +95,8 @@ export default function PrivacyPage() {
 
       <h2>6. Cookies</h2>
       <p>
-        We only use what is needed for the website to work, such as saving your draft on your device and keeping
-        the admin signed in. We do not use advertising cookies.
+        We only use what is needed for the website to work, such as saving your draft on your device, counting
+        how many AI changes are left for your CV, and keeping the admin signed in. We do not use advertising cookies.
       </p>
 
       <h2>7. Your rights</h2>
