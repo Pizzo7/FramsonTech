@@ -5,18 +5,24 @@ import { rateLimit } from "@/lib/rate-limit";
 /**
  * Contact form limits that hold across every server instance on Vercel.
  *
- * Store: Upstash Redis over its REST API (free tier, no extra package). Set
- * UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN, or the KV_REST_API_URL
- * and KV_REST_API_TOKEN names that the Vercel Marketplace integration adds.
- * Without them (local development) the in-memory limiter is used instead.
+ * Store: Upstash Redis over its REST API (free tier, no extra package).
+ * Uses the UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN pair if both are
+ * set, otherwise the KV_REST_API_URL / KV_REST_API_TOKEN pair that Vercel's
+ * Upstash integration adds. The two pairs are never mixed. KV_REST_API_READ_ONLY_TOKEN
+ * is deliberately ignored: the limits have to write.
+ * With neither pair (local development) the in-memory limiter is used instead,
+ * and on Vercel the automatic reply stays off (see autoReplyEnabled).
  *
  * Keys hold a keyed hash of the IP or email address, never the address itself,
  * and expire on their own.
  */
 function store() {
-  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-  return url && token ? { url: url.replace(/\/+$/, ""), token } : null;
+  const pairs = [
+    [process.env.UPSTASH_REDIS_REST_URL, process.env.UPSTASH_REDIS_REST_TOKEN],
+    [process.env.KV_REST_API_URL, process.env.KV_REST_API_TOKEN],
+  ];
+  const pair = pairs.find(([url, token]) => url?.trim() && token?.trim());
+  return pair ? { url: pair[0]!.trim().replace(/\/+$/, ""), token: pair[1]!.trim() } : null;
 }
 
 /**
