@@ -34,13 +34,13 @@ export const contactPage = {
     nextTitle: "What happens next",
     // No reply-time promise here, and no WhatsApp in this list.
     nextSteps: [
-      "You send your message with your email address.",
+      "You send your message, and it comes to us by email.",
       "We read it and may email you a few questions about what you need.",
       "We reply by email with our suggestions and the next steps.",
       "We agree the scope, then start.",
     ],
-    /** Added after step 1 when CONTACT_AUTOREPLY=true. */
-    autoReplyStep: "You get an email confirming we received it.",
+    /** Added after step 1 when the automatic reply is on (see lib/contact-limits.ts). */
+    autoReplyStep: "We send a confirmation email to the address you entered. If you do not see it in a few minutes, check your spam folder.",
     nextNote: "No email? Check your spam folder, or",
     nextNoteLink: "message us on WhatsApp",
     button: "Prefer WhatsApp? Chat with us",
@@ -65,6 +65,9 @@ export const contactPage = {
     privacy: "We only use your details to reply to you.",
     successTitle: "Message sent",
     successText: "Thanks. We will reply to your email.",
+    /** Used instead when the automatic reply is on. */
+    successTextConfirm:
+      "Thanks. We sent a confirmation email to the address you entered, and we will reply by email. If you do not see it in a few minutes, check your spam folder.",
     errorText: "We could not send your message. Please try again.",
     retry: "Try again",
     fallback: "Or message us on WhatsApp:",

@@ -85,7 +85,7 @@ export function ContactForm() {
         setTouched({});
         setErrors({});
         startedAt.current = clock();
-        showToast({ kind: "success", title: f.successTitle, text: f.successText });
+        showToast({ kind: "success", title: f.successTitle, text: data.confirm ? f.successTextConfirm : f.successText });
         return;
       }
       if (data?.error?.fields && showErrors(data.error.fields)) return;

@@ -1,5 +1,6 @@
 import * as z from "zod";
 import { services } from "@/config/services";
+import { isDisposableEmail } from "@/lib/disposable-domains";
 
 /**
  * The contact form's rules, used by BOTH the browser and the server so they can
@@ -9,11 +10,15 @@ import { services } from "@/config/services";
 /** What the service dropdown may contain. */
 export const SERVICE_OPTIONS = [...services.map((s) => s.name), "CV Builder", "Other"];
 
-export const CONTACT_MAX = { email: 120, phone: 20, message: 1000 };
+export const CONTACT_MAX = { email: 120, phone: 20, message: 1000, links: 2 };
 const MIN_MESSAGE = 10;
 
-/** Forgiving email check: something@something.something, with no spaces. */
+/** Quick shape check (no spaces or quotes), then zod's stricter email format. */
 const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/i;
+const isEmail = (v: string) => EMAIL.test(v) && z.email().safeParse(v).success;
+/** Web links in a message: http(s)://... or www.... */
+const LINKS = /\b(?:https?:\/\/|www\.)\S+/gi;
+export const countLinks = (v: string) => v.match(LINKS)?.length ?? 0;
 
 export const contactSchema = z.object({
   email: z
@@ -21,8 +26,10 @@ export const contactSchema = z.object({
     .trim()
     .superRefine((v, ctx) => {
       if (!v) ctx.addIssue({ code: "custom", message: "Please enter your email address" });
-      else if (v.length > CONTACT_MAX.email || !EMAIL.test(v))
-        ctx.addIssue({ code: "custom", message: "Please enter a valid email address, like name@example.com" });
+      else if (v.length > CONTACT_MAX.email || !isEmail(v))
+        ctx.addIssue({ code: "custom", message: "Please enter a valid email address, like name@gmail.com" });
+      else if (isDisposableEmail(v))
+        ctx.addIssue({ code: "custom", message: "Please use an email address you check, not a temporary one" });
     }),
   // Optional, but checked once it has something in it: 7-20 digits, spaces or +.
   phone: z
@@ -44,6 +51,7 @@ export const contactSchema = z.object({
       if (!v) ctx.addIssue({ code: "custom", message: "Please write a short message" });
       else if (v.length < MIN_MESSAGE) ctx.addIssue({ code: "custom", message: `Message needs at least ${MIN_MESSAGE} characters` });
       else if (v.length > CONTACT_MAX.message) ctx.addIssue({ code: "custom", message: `Message can be at most ${CONTACT_MAX.message} characters` });
+      else if (countLinks(v) > CONTACT_MAX.links) ctx.addIssue({ code: "custom", message: `Please include no more than ${CONTACT_MAX.links} links` });
     }),
 });
 

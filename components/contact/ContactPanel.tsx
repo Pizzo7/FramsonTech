@@ -1,5 +1,6 @@
 import { ArrowUpRight, MapPin, MessageCircle, Phone } from "lucide-react";
 import { contactInfo, contactPage } from "@/config/contact";
+import { autoReplyEnabled } from "@/lib/contact-limits";
 
 /**
  * Navy "Reach us directly" panel: WhatsApp, phone and location rows, the
@@ -10,7 +11,7 @@ export function ContactPanel() {
   const p = contactPage.panel;
   // Read on the server. The confirmation step only shows when auto-reply is switched on.
   const [first, ...rest] = p.nextSteps;
-  const steps = process.env.CONTACT_AUTOREPLY === "true" ? [first, p.autoReplyStep, ...rest] : p.nextSteps;
+  const steps = autoReplyEnabled() ? [first, p.autoReplyStep, ...rest] : p.nextSteps;
   const rows = [
     { icon: MessageCircle, label: "WhatsApp", value: contactInfo.whatsapp.display, href: contactInfo.whatsapp.href, external: true },
     { icon: Phone, label: "Phone", value: contactInfo.phone.display, href: contactInfo.phone.href, external: false },
