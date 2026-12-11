@@ -5,6 +5,7 @@ import { Icon } from "@/components/ui/Icon";
 import { buttonClass } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { TEMPLATES, type Cv, type TemplateId } from "@/lib/cv/schema";
+import { CV_WATERMARK_TEXT } from "@/lib/cv/watermark";
 import { postJson } from "./state";
 import { UnlockDialog } from "./UnlockDialog";
 
@@ -88,7 +89,7 @@ export function PreviewStep({
                   <img
                     key={i}
                     src={src}
-                    alt={`Preview of your CV, page ${i + 1} of ${result?.preview?.total ?? pages.length}, marked PREVIEW`}
+                    alt={`Preview of your CV, page ${i + 1} of ${result?.preview?.total ?? pages.length}, marked ${CV_WATERMARK_TEXT}`}
                     className="block aspect-[210/297] w-full border border-line bg-white select-none"
                     draggable={false}
                   />

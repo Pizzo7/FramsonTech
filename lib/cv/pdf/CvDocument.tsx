@@ -1,13 +1,14 @@
 import "server-only";
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { Cv, TemplateId } from "@/lib/cv/schema";
+import { CV_WATERMARK_TEXT } from "@/lib/cv/watermark";
 
 /**
  * The three CV templates as a real PDF (made on the server).
  * All are single-column with real text (no images, no tables, no columns), so
  * applicant tracking systems (ATS) can read them.
- * `watermark` draws a faint "PREVIEW" across the page; the clean version is only
- * made after payment is confirmed (Stage 3).
+ * `watermark` repeats a faint CV_WATERMARK_TEXT across every page; the clean
+ * version is only made after payment is confirmed (Stage 3).
  */
 
 const NAVY = "#0B1B3F";
@@ -43,17 +44,23 @@ const s = StyleSheet.create({
   bulletText: { flex: 1 },
   watermark: {
     position: "absolute",
-    top: 360,
-    left: 40,
-    right: 40,
+    width: 260,
     textAlign: "center",
     fontFamily: "Helvetica-Bold",
-    fontSize: 96,
+    fontSize: 34,
     color: NAVY,
     opacity: 0.07,
     transform: "rotate(-30deg)",
   },
 });
+
+/**
+ * Where the repeated watermark sits on an A4 page (595 x 842 pt): staggered rows,
+ * two words then one in the middle, so every word fits whole inside the page.
+ */
+const WATERMARK_SPOTS = Array.from({ length: 7 }, (_, row) =>
+  (row % 2 ? [167] : [20, 315]).map((left) => ({ top: 70 + row * 115, left })),
+).flat();
 
 const join = (...parts: string[]) => parts.map((p) => p.trim()).filter(Boolean).join(" · ");
 const dates = (a: string, b: string) => [a, b].map((x) => x.trim()).filter(Boolean).join(" – ");
@@ -191,11 +198,14 @@ export function CvDocument({ cv, template, watermark }: { cv: Cv; template: Temp
           )}
         </View>
 
-        {watermark ? (
-          <Text style={s.watermark} fixed>
-            PREVIEW
-          </Text>
-        ) : null}
+        {/* Preview only: repeated diagonally on every page. The paid PDF passes watermark={false}. */}
+        {watermark
+          ? WATERMARK_SPOTS.map((spot, i) => (
+              <Text key={i} style={[s.watermark, spot]} fixed>
+                {CV_WATERMARK_TEXT}
+              </Text>
+            ))
+          : null}
       </Page>
     </Document>
   );
