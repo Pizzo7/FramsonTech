@@ -4,13 +4,13 @@ import { isDisposableEmail } from "@/lib/disposable-domains";
 
 /**
  * The contact form's rules, used by BOTH the browser and the server so they can
- * never disagree. There is no name field.
+ * never disagree. The name is optional.
  */
 
 /** What the service dropdown may contain. */
 export const SERVICE_OPTIONS = [...services.map((s) => s.name), "CV Builder", "Other"];
 
-export const CONTACT_MAX = { email: 120, phone: 20, message: 1000, links: 2 };
+export const CONTACT_MAX = { name: 60, email: 120, phone: 20, message: 1000, links: 2 };
 const MIN_MESSAGE = 10;
 
 /** Quick shape check (no spaces or quotes), then zod's stricter email format. */
@@ -20,7 +20,21 @@ const isEmail = (v: string) => EMAIL.test(v) && z.email().safeParse(v).success;
 const LINKS = /\b(?:https?:\/\/|www\.)\S+/gi;
 export const countLinks = (v: string) => v.match(LINKS)?.length ?? 0;
 
+/**
+ * Name: letters of any language, spaces, hyphens, apostrophes and full stops only.
+ * No digits, "@", line breaks or links, so it cannot carry spam into our emails.
+ */
+const NAME = /^[\p{L}\p{M}][\p{L}\p{M} '’.-]*$/u;
+export const isValidName = (v: string) => v.length <= CONTACT_MAX.name && NAME.test(v) && !/https?|www/i.test(v);
+const NAME_ERROR = "Please use letters only for your name.";
+
 export const contactSchema = z.object({
+  // Optional: empty (or missing, from older pages) is fine.
+  name: z
+    .string({ error: NAME_ERROR })
+    .trim()
+    .default("")
+    .refine((v) => !v || isValidName(v), NAME_ERROR),
   email: z
     .string({ error: "Please enter your email address" })
     .trim()
@@ -55,7 +69,8 @@ export const contactSchema = z.object({
     }),
 });
 
-export type ContactValues = z.input<typeof contactSchema>;
+/** What the form holds: every field, name included (it may be empty). */
+export type ContactValues = Required<z.input<typeof contactSchema>>;
 export type ContactField = keyof ContactValues;
 export type ContactErrors = Partial<Record<ContactField, string>>;
 

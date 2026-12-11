@@ -1,6 +1,6 @@
 import { Resend } from "resend";
 import { contactErrors, contactSchema } from "@/lib/contact-schema";
-import { autoReplyEmail, enquiryEmail } from "@/lib/contact-email";
+import { autoReplyEmail, enquiryEmail, enquiryReplyTo } from "@/lib/contact-email";
 import { autoReplyEnabled, claimAutoReply, limitSubmissions } from "@/lib/contact-limits";
 import { clientIp, jsonError } from "@/lib/rate-limit";
 
@@ -73,9 +73,9 @@ export async function POST(req: Request) {
 
   const enquiry = parsed.data;
   const resend = new Resend(RESEND_API_KEY);
-  // 1) The enquiry to the business. Reply-To is the visitor, so a reply from Gmail goes to them.
+  // 1) The enquiry to the business. Reply-To is the visitor ("Name <email>"), so a reply from Gmail goes to them.
   const sent = await resend.emails
-    .send({ from: CONTACT_FROM, to: CONTACT_TO_EMAIL, replyTo: enquiry.email, ...enquiryEmail(enquiry, new Date()) })
+    .send({ from: CONTACT_FROM, to: CONTACT_TO_EMAIL, replyTo: enquiryReplyTo(enquiry), ...enquiryEmail(enquiry, new Date()) })
     .catch((err: unknown) => ({ error: { name: err instanceof Error ? err.name : "unknown" } }));
   if (sent.error) {
     console.error("contact email failed:", sent.error.name);
@@ -91,7 +91,7 @@ export async function POST(req: Request) {
         to: enquiry.email,
         replyTo: CONTACT_TO_EMAIL, // a reply from the visitor reaches the business
         headers: { "Auto-Submitted": "auto-replied", "X-Auto-Response-Suppress": "All" }, // stop mail loops
-        ...autoReplyEmail(enquiry.service),
+        ...autoReplyEmail(enquiry.service, enquiry.name),
       })
       .catch((err: unknown) => ({ error: { name: err instanceof Error ? err.name : "unknown" } }));
     if (reply.error) console.error("contact auto-reply failed:", reply.error.name);

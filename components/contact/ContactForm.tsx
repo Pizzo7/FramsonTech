@@ -8,8 +8,8 @@ import { CONTACT_MAX as MAX, contactErrors, type ContactErrors, type ContactFiel
 import { dismissToast, showToast } from "@/lib/toast";
 import { cn } from "@/lib/cn";
 
-const ORDER: ContactField[] = ["email", "phone", "service", "message"];
-const EMPTY: ContactValues = { email: "", phone: "", service: "", message: "" };
+const ORDER: ContactField[] = ["name", "email", "phone", "service", "message"];
+const EMPTY: ContactValues = { name: "", email: "", phone: "", service: "", message: "" };
 /** The current time. Only used in event handlers, to time how long the form took. */
 const clock = () => Date.now();
 
@@ -123,7 +123,7 @@ export function ContactForm() {
       {errors[field] ?? ""}
     </p>
   );
-  const textField = (field: "email" | "phone", label: React.ReactNode, type: string, autoComplete: string, help?: string) => (
+  const textField = (field: "name" | "email" | "phone", label: React.ReactNode, type: string, autoComplete: string, help?: string) => (
     <div>
       <label htmlFor={`${id}-${field}`} className={labelCls}>
         {label}
@@ -135,7 +135,7 @@ export function ContactForm() {
         inputMode={field === "phone" ? "tel" : field === "email" ? "email" : undefined}
         autoComplete={autoComplete}
         maxLength={MAX[field]}
-        required={field !== "phone"}
+        required={field === "email"}
         value={values[field]}
         onChange={(e) => set(field, e.target.value)}
         onBlur={() => blur(field)}
@@ -154,6 +154,14 @@ export function ContactForm() {
 
   return (
     <form ref={formRef} onSubmit={onSubmit} noValidate className="relative space-y-6">
+      {textField(
+        "name",
+        <>
+          Your name <span className="font-normal text-muted">(optional)</span>
+        </>,
+        "text",
+        "name",
+      )}
       {textField("email", <>Email address{req}</>, "email", "email", f.emailHelp)}
       {textField(
         "phone",

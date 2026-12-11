@@ -9,18 +9,39 @@ type Enquiry = z.output<typeof contactSchema>;
 const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-/** The email that comes to the business. Reply-To is set to the visitor by the sender. */
+/** Remove line breaks and control characters, so text can never add an email header. */
+export const headerSafe = (s: string) => s.replace(/[\u0000-\u001F\u007F\u2028\u2029]+/g, " ").replace(/\s+/g, " ").trim();
+
+/** "Other" (or no choice) is not a real service name, so it is left out of wording. */
+const serviceLabel = (service: string) => (service && service !== "Other" ? service : "");
+
+/** Reply-To for the enquiry: "Name <email>" when there is a name (already checked by the schema). */
+export function enquiryReplyTo(e: Enquiry) {
+  const name = headerSafe(e.name).replace(/["<>]/g, "");
+  return name ? `${name} <${e.email}>` : e.email;
+}
+
+/** "Hi Ama," from the first word of the name only (max 30 characters), or "Hi there,". */
+export function greetingFor(name: string) {
+  const first = headerSafe(name).split(" ")[0]?.slice(0, 30) ?? "";
+  return first ? `Hi ${first.charAt(0).toLocaleUpperCase("en") + first.slice(1)},` : "Hi there,";
+}
+
+/** The email that comes to the business. Reply-To is set by the sender (see enquiryReplyTo). */
 export function enquiryEmail(e: Enquiry, sentAt: Date) {
   const when = `${new Intl.DateTimeFormat("en-GB", { dateStyle: "full", timeStyle: "short", timeZone: "Africa/Accra" }).format(sentAt)} (Ghana time)`;
+  const name = headerSafe(e.name);
+  const service = serviceLabel(e.service);
   const rows: [string, string][] = [
+    ...(name ? ([["Name", name]] as [string, string][]) : []),
     ["Email", e.email],
     ...(e.phone ? ([["Phone", e.phone]] as [string, string][]) : []),
     ["Service", e.service],
     ["Sent", when],
   ];
   return {
-    // The form has no name field, so the email address stands in for the name.
-    subject: `New enquiry: ${e.service} from ${e.email}`,
+    // No name: the email address stands in for it. Everything in the subject is header-safe.
+    subject: headerSafe(`New enquiry from ${name || e.email}${service ? `: ${service}` : ""}`),
     text: `${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nMessage:\n${e.message}\n`,
     html: `<div style="font-family:Arial,sans-serif;color:#0B1B3F;line-height:1.5">
 <h2 style="margin:0 0 16px">New enquiry from the website</h2>
@@ -43,13 +64,14 @@ const LOGO_URL = new URL("/email/framson-logo.png", business.siteUrl).href;
 
 /**
  * Automatic reply to the visitor. Wording as approved by the owner; do not add
- * reply times, prices or claims. It never repeats the visitor's message, only
- * the service they picked from the list.
+ * reply times, prices or claims. It never repeats the visitor's message or full
+ * name: only the first word of the name and the service they picked from the list.
  */
-export function autoReplyEmail(service: string) {
-  const greeting = "Hi there,"; // the form has no name field
+export function autoReplyEmail(service: string, name = "") {
+  const greeting = greetingFor(name);
+  const about = serviceLabel(service);
   const para = [
-    `Thank you for contacting Framson Technologies. This is an automatic message to let you know that we received your enquiry about ${service}.`,
+    `Thank you for contacting Framson Technologies. This is an automatic message to let you know that we received your enquiry${about ? ` about ${about}` : ""}.`,
     "You do not need to do anything else. One of our team will read your message and reply to you by email shortly.",
     "If you want to add something, just reply to this email.",
   ];
@@ -67,7 +89,7 @@ export function autoReplyEmail(service: string) {
 <img src="${LOGO_URL}" width="120" height="auto" alt="Framson Technologies" style="display:block;border:0;outline:none;text-decoration:none;width:120px;height:auto;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;line-height:24px;color:#0B1B3F">
 </td></tr>
 <tr><td>
-${p(greeting)}
+${p(escapeHtml(greeting))}
 ${para.map((s) => p(escapeHtml(s))).join("\n")}
 <p style="margin:24px 0 0;font-size:16px;line-height:24px;color:#0B1B3F">${signOff.map((s, i) => (i === 0 ? `<strong>${escapeHtml(s)}</strong>` : escapeHtml(s))).join("<br>")}</p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:16px 0 0"><tr><td style="border-radius:8px;background:#1D4ED8">
