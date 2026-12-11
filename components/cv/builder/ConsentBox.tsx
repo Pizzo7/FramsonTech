@@ -69,7 +69,7 @@ export function ConsentBox({
       <span>
         {CONSENT_TEXT}{" "}
         <Link
-          href="/privacy"
+          href="/privacy#cv-ai"
           target="_blank"
           rel="noopener"
           onClick={(e) => e.stopPropagation()}

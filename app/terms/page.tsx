@@ -81,6 +81,81 @@ export default function TermsPage() {
 
       <h2>9. Changes</h2>
       <p>We may update these terms. The version on this page at the time you buy is the one that applies.</p>
+
+      <h2 id="cv-builder-terms" className="scroll-mt-28">
+        10. CV Builder Terms
+      </h2>
+      <p>Last updated: December 2026</p>
+
+      <h3>1. What the service is</h3>
+      <p>
+        The Framson CV Builder helps you build a CV. You upload your CV or type your details, and the tool suggests
+        clearer wording. The suggestions are made automatically. They are not professional career advice, and we do
+        not promise that a CV will get you an interview or a job.
+      </p>
+
+      <h3>2. Your CV, your responsibility</h3>
+      <p>
+        You must only upload your own CV, or a CV you have permission to use. You must check the final CV before
+        you download or send it, and make sure that everything in it is true and correct. The automatic suggestions
+        can contain mistakes. Framson Technologies is not responsible for errors in a CV that you download or use.
+      </p>
+
+      <h3>3. Price and payment</h3>
+      <p>
+        {/* The price comes from the same config value as the payment amount (content/business.ts). */}
+        Building and previewing your CV are free. Downloading the PDF costs {formatGhs(cv.priceGhs!)} for one CV,
+        paid before you download it. Payments are handled by our payment provider, Paystack. We do not see or keep
+        your card or mobile money details.
+      </p>
+
+      <h3>4. Refunds</h3>
+      <p>
+        If your payment was taken but you could not download your CV, contact us within 7 days, using the{" "}
+        <Link href="/contact">contact form</Link> on our website or by writing to{" "}
+        <a href="mailto:framsontechnologies@gmail.com">framsontechnologies@gmail.com</a>. Please include your payment
+        reference. We will fix the problem or refund you. We do not give refunds after a CV has been downloaded
+        successfully.
+      </p>
+
+      <h3>5. Your information</h3>
+      <p>
+        We handle your CV and your details as described in our <Link href="/privacy#cv-ai">Privacy Policy</Link>.
+        This includes sending the text of your CV to our AI provider, Anthropic, which improves the wording by
+        following Framson Technologies&apos; professional, ATS-friendly CV templates and rules.
+      </p>
+
+      <h3>6. Fair use</h3>
+      <p>
+        You must not misuse the service. This includes trying to overload it, to break it, to use it for something
+        other than CV building, or to upload content that is illegal or that belongs to someone else. We may limit
+        or block use that does this. The number of AI changes per CV is limited.
+      </p>
+
+      <h3>7. Availability and changes</h3>
+      <p>
+        We work to keep the service running, but it may sometimes be unavailable. We may change the service, the
+        price or these terms. The terms and price that applied when you paid are the ones that apply to your
+        payment. We will post the date of the latest update at the top of this page.
+      </p>
+
+      <h3>8. Ownership</h3>
+      <p>
+        Your CV and its content belong to you. The CV Builder, its designs, templates and software belong to
+        Framson Technologies, and you may not copy or resell them.
+      </p>
+
+      <h3>9. Limit of responsibility</h3>
+      <p>
+        To the extent the law allows, our responsibility for any problem with the service is limited to the amount
+        you paid for it.
+      </p>
+
+      <h3>10. Law and contact</h3>
+      <p>
+        These terms are governed by the laws of Ghana. Questions:{" "}
+        <a href="mailto:framsontechnologies@gmail.com">framsontechnologies@gmail.com</a>.
+      </p>
     </LegalPage>
   );
 }

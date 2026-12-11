@@ -32,9 +32,7 @@ export default function PrivacyPage() {
       <ul>
         <li>While you build and preview, your draft is saved only on your own device (in your browser).</li>
         <li>
-          If you tick the box to use the AI step, we read the text of your CV file (we do not keep the file) and
-          send the text to Anthropic, our AI provider, to suggest better wording. We do not store this text on our
-          side or record it in our logs.
+          How the AI step uses your CV is explained in <a href="#cv-ai">Your CV and the AI service</a> below.
         </li>
         <li>
           When you pay, we store the content of your CV or cover letter, your email address (to send your receipt
@@ -117,6 +115,33 @@ export default function PrivacyPage() {
 
       <h2>9. Changes</h2>
       <p>If we change this policy, we will update this page and the date at the top.</p>
+
+      <h2 id="cv-ai" className="scroll-mt-28">
+        10. Your CV and the AI service
+      </h2>
+      <p>
+        When you use our CV builder, you upload your CV. We read the text from your file in order to build and
+        improve your CV. We do not keep your uploaded file.
+      </p>
+      <p>
+        To improve the wording, we send the text of your CV, and any changes you ask for in the chat, to Anthropic,
+        a company that provides the AI service we use. Anthropic processes this text only to return the improved
+        version to us. We do not send your payment details to Anthropic.
+      </p>
+      {/* Left out until payments are built (Stage 3): "We keep a record of your payment (the payment reference,
+          amount and time) so we can give you your download." There is no payment record yet. */}
+      <p>
+        Your draft is saved on your own device. We do not sell your information, and we do not share your CV with
+        anyone else.
+      </p>
+      <p>
+        {/* TODO(owner): link "privacy and commercial terms" to Anthropic's current privacy page once checked. */}
+        Anthropic&apos;s own handling of this data is described in its privacy and commercial terms.
+      </p>
+      <p>
+        You can ask us to delete your information at any time by writing to{" "}
+        <a href="mailto:framsontechnologies@gmail.com">framsontechnologies@gmail.com</a>.
+      </p>
     </LegalPage>
   );
 }

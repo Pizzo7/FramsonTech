@@ -62,6 +62,14 @@ export function UnlockDialog({ open, onClose, priceLabel }: { open: boolean; onC
           </PayButton>
         </div>
 
+        <p className="mt-3 text-center text-xs text-muted">
+          By paying you agree to the{" "}
+          <a href="/terms#cv-builder-terms" target="_blank" rel="noopener" className="font-semibold text-brand underline underline-offset-2">
+            Terms
+          </a>
+          .
+        </p>
+
         {method && (
           <p role="status" className="mt-4 rounded-btn border border-[#FDE68A] bg-[#FFFBEB] px-4 py-3 text-sm text-[#92400E]">
             Online payment is not switched on yet, so nothing has been charged. Your draft is saved on this device. Please check back

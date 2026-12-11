@@ -146,6 +146,13 @@ export function PreviewStep({
             <Icon name="lock" className="h-4 w-4" />
             Unlock your PDF
           </button>
+          <p className="mt-3 text-center text-xs text-muted">
+            By paying you agree to the{" "}
+            <a href="/terms#cv-builder-terms" target="_blank" rel="noopener" className="font-semibold text-brand underline underline-offset-2">
+              Terms
+            </a>
+            .
+          </p>
           <button type="button" onClick={onEdit} className={buttonClass("secondary", "mt-3 w-full")}>
             Edit any line
           </button>

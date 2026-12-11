@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { buttonClass } from "@/components/ui/Button";
 import { bundlePromo, bundleLinkLabel } from "@/config/bundle-promo";
@@ -8,7 +9,30 @@ import { bundlePromo, bundleLinkLabel } from "@/config/bundle-promo";
  * Step 4 (Download). Shown ONLY after the server has verified the payment
  * (Paystack, Stage 3). Nothing about data bundles appears on earlier steps.
  */
-export function DownloadStep({ fileName, onDownload, busy }: { fileName: string; onDownload: () => void; busy?: boolean }) {
+export function DownloadStep({
+  fileName,
+  reference,
+  onDownload,
+  busy,
+}: {
+  fileName: string;
+  /** The verified payment reference, shown so the person can quote it if there is a problem. */
+  reference: string;
+  onDownload: () => void;
+  busy?: boolean;
+}) {
+  const [copied, setCopied] = useState(false);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(reference);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* Copy is not allowed here; the reference is still on screen to write down. */
+    }
+  }
+
   return (
     <div>
       <p className="inline-flex items-center gap-2 rounded-btn bg-[#F0FDF4] px-3 py-1.5 text-sm font-semibold text-[#166534]" role="status">
@@ -24,6 +48,24 @@ export function DownloadStep({ fileName, onDownload, busy }: { fileName: string;
           Download PDF
         </button>
         <p className="mt-2 text-sm text-muted">{fileName}</p>
+
+        <div className="mt-5 rounded-[12px] border border-line bg-[#F4F8FF] px-4 py-3">
+          <p className="text-sm text-muted">Payment reference</p>
+          <div className="mt-1 flex items-center justify-between gap-3">
+            <code className="min-w-0 font-mono text-base font-semibold break-all text-navy">{reference}</code>
+            <button
+              type="button"
+              onClick={copy}
+              className="min-h-11 shrink-0 cursor-pointer rounded-btn border border-line bg-white px-4 text-sm font-semibold text-navy transition-colors duration-150 hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            >
+              {copied ? "Copied" : "Copy"}
+            </button>
+          </div>
+          <p className="mt-2 text-sm text-muted">Keep this reference. You will need it if you have a problem.</p>
+          <span className="sr-only" aria-live="polite">
+            {copied ? "Payment reference copied" : ""}
+          </span>
+        </div>
 
         {bundlePromo.enabled && (
           <p className="mt-5 rounded-[12px] border border-[#E2E8F0] px-4 py-3 text-sm text-[#475569]">

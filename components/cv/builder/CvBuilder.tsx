@@ -127,6 +127,7 @@ function Builder({ priceLabel }: { priceLabel: string }) {
         {paidOrder && (
           <DownloadStep
             fileName={cvFileName(cv)}
+            reference={paidOrder.reference}
             onDownload={() => {
               /* Stage 3: fetch the clean PDF from the server for this verified order. */
             }}
