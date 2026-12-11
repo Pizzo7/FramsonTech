@@ -43,7 +43,7 @@ export const founders: Founder[] = [
     displayName: "Franklin Gemegah",
     title: "Co-Founder",
     tagline: "Real Estate & Construction Technology | Estimator",
-    photo: null,
+    photo: "/founders/frank.jpeg",
     photoAlt: "Franklin Gemegah, co-founder of Framson Technologies",
     line: "A real estate and construction technology professional with a background in estimation. Passionate about entrepreneurship, innovation, and continuous learning, with a strong interest in business development and leveraging technology to create practical solutions.",
     quote: "",
