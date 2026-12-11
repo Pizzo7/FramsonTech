@@ -1,16 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { cvFileName, emptyCv, setAtPath, type Cv, type Suggestion } from "@/lib/cv/schema";
+import { motion, useReducedMotion } from "motion/react";
+import { cvFileName, emptyCv, type Cv, type Suggestion } from "@/lib/cv/schema";
 import { StepBar } from "./StepBar";
 import { UploadStep } from "./UploadStep";
 import { GuidedForm } from "./GuidedForm";
 import { RefineStep } from "./RefineStep";
 import { PreviewStep } from "./PreviewStep";
 import { DownloadStep } from "./DownloadStep";
-import { clearDraft, emptyDraft, loadDraft, postJson, saveDraft, type Decision, type Draft, type Step } from "./state";
+import { applySuggestions, clearDraft, emptyDraft, loadDraft, postJson, saveDraft, type Draft, type Step } from "./state";
 
-type RefineResponse = { mode: "ai" | "basic"; cv: Cv; suggestions: Suggestion[]; flags: string[] };
+type RefineResponse = { mode: "ai" | "basic" | "failed"; cv: Cv; suggestions: Suggestion[]; flags: string[] };
+
+/** How many earlier versions "Undo" can go back through. */
+const MAX_HISTORY = 5;
 
 const subscribeNoop = () => () => {};
 
@@ -29,11 +33,14 @@ export function CvBuilder({ priceLabel }: { priceLabel: string }) {
 }
 
 function Builder({ priceLabel }: { priceLabel: string }) {
+  const reduce = useReducedMotion();
   const [draft, setDraft] = useState<Draft>(loadDraft);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   /** Where "Back" from the guided form goes (upload, or preview when editing). */
   const [formReturn, setFormReturn] = useState<Step>("upload");
+  /** Earlier versions of the CV for "Undo" on the refine step (newest last). Kept in memory only. */
+  const [history, setHistory] = useState<Cv[]>([]);
   const top = useRef<HTMLDivElement>(null);
   /**
    * Set ONLY after the server verifies a payment (Paystack, Stage 3). Kept in memory,
@@ -50,22 +57,11 @@ function Builder({ priceLabel }: { priceLabel: string }) {
     update({ step });
     // Bring the new step into view and move keyboard focus to its heading.
     requestAnimationFrame(() => {
-      top.current?.scrollIntoView({ block: "start" });
+      top.current?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
       const h = top.current?.querySelector<HTMLElement>("h2");
       h?.setAttribute("tabindex", "-1");
       h?.focus({ preventScroll: true });
     });
-  }
-
-  /** The CV with every accepted or edited suggestion applied. */
-  function applied(d: Draft): Cv | null {
-    if (!d.baseCv) return d.cv;
-    let cv = d.baseCv;
-    for (const s of d.suggestions) {
-      const dec = d.decisions[s.path];
-      if (dec && (dec.status === "accepted" || dec.status === "edited")) cv = setAtPath(cv, s.path, dec.value);
-    }
-    return cv;
   }
 
   async function refine(body: { text: string } | { cv: Cv }, fileName: string | null) {
@@ -73,9 +69,10 @@ function Builder({ priceLabel }: { priceLabel: string }) {
     setError(null);
     try {
       const r = await postJson<RefineResponse>("/api/cv/refine", body);
-      const decisions: Record<string, Decision> = {};
-      for (const s of r.suggestions) decisions[s.path] = { status: "pending", value: s.improved };
-      setDraft((d) => ({ ...d, cv: r.cv, baseCv: r.cv, suggestions: r.suggestions, decisions, mode: r.mode, flags: r.flags, fileName: fileName ?? d.fileName }));
+      // The refine step starts from the improved CV; the original is kept for Compare / Restore.
+      const improved = r.mode === "failed" ? r.cv : applySuggestions(r.cv, r.suggestions);
+      setDraft((d) => ({ ...d, cv: improved, baseCv: r.cv, suggestions: r.suggestions, decisions: {}, mode: r.mode, flags: r.flags, fileName: fileName ?? d.fileName }));
+      setHistory([]);
       goTo("refine");
     } catch (e) {
       setError((e as Error).message);
@@ -84,12 +81,32 @@ function Builder({ priceLabel }: { priceLabel: string }) {
     }
   }
 
+  /** Undo the last AI change on the refine step. */
+  function undo() {
+    const prev = history.at(-1);
+    if (!prev) return;
+    setHistory((h) => h.slice(0, -1).slice(-MAX_HISTORY));
+    update({ cv: prev });
+  }
+
   const stepNumber = paidOrder ? 4 : draft.step === "refine" ? 2 : draft.step === "preview" ? 3 : 1;
   const cv = draft.cv ?? emptyCv();
 
+  /** Stepper: which finished steps can be opened again. */
+  const canGo = (n: number) => !paidOrder && (n === 1 || (n === 2 && !!draft.baseCv) || n === 3);
+  function onGo(n: number) {
+    if (n === 1) {
+      setFormReturn("upload");
+      goTo(draft.fileName ? "upload" : "form");
+    } else if (n === 2) goTo("refine");
+    else if (n === 3) goTo("preview");
+  }
+
+  const stepKey = paidOrder ? "download" : draft.step;
+
   return (
     <div ref={top} className="scroll-mt-24">
-      <StepBar current={stepNumber} />
+      <StepBar current={stepNumber} canGo={canGo} onGo={onGo} />
 
       {error && (
         <p role="alert" className="mt-6 rounded-btn border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-sm text-[#991B1B]">
@@ -97,7 +114,14 @@ function Builder({ priceLabel }: { priceLabel: string }) {
         </p>
       )}
 
-      <div className="mt-8 [&_h2]:outline-none" key={paidOrder ? "download" : draft.step}>
+      {/* Each step fades in with a short 8px slide. */}
+      <motion.div
+        key={stepKey}
+        className="mt-8 [&_h2]:outline-none"
+        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: reduce ? 0.01 : 0.2, ease: "easeOut" }}
+      >
         {paidOrder && (
           <DownloadStep
             fileName={cvFileName(cv)}
@@ -135,24 +159,19 @@ function Builder({ priceLabel }: { priceLabel: string }) {
 
         {!paidOrder && draft.step === "refine" && draft.baseCv && (
           <RefineStep
-            cv={draft.baseCv}
-            suggestions={draft.suggestions}
-            decisions={draft.decisions}
+            cv={cv}
+            original={draft.baseCv}
             mode={draft.mode}
             flags={draft.flags}
-            onDecide={(path, d) => setDraft((x) => ({ ...x, decisions: { ...x.decisions, [path]: d } }))}
-            onAcceptAll={() =>
-              setDraft((x) => {
-                const decisions = { ...x.decisions };
-                for (const s of x.suggestions) if ((decisions[s.path]?.status ?? "pending") === "pending") decisions[s.path] = { status: "accepted", value: s.improved };
-                return { ...x, decisions };
-              })
-            }
-            onBack={() => goTo(draft.fileName ? "upload" : "form")}
-            onNext={() => {
-              update({ cv: applied(draft) });
-              goTo("preview");
+            onChange={(next) => update({ cv: next })}
+            canUndo={history.length > 0}
+            onUndo={undo}
+            onRestore={() => {
+              setHistory([]);
+              update({ cv: draft.baseCv });
             }}
+            onBack={() => goTo(draft.fileName ? "upload" : "form")}
+            onNext={() => goTo("preview")}
           />
         )}
 
@@ -165,11 +184,11 @@ function Builder({ priceLabel }: { priceLabel: string }) {
               setFormReturn("preview");
               goTo("form");
             }}
-            onBack={() => goTo(draft.suggestions.length ? "refine" : "form")}
+            onBack={() => goTo(draft.baseCv ? "refine" : "form")}
             priceLabel={priceLabel}
           />
         )}
-      </div>
+      </motion.div>
 
       {(draft.cv || draft.step !== "upload") && (
         <p className="mt-8 text-sm text-muted">
@@ -181,6 +200,7 @@ function Builder({ priceLabel }: { priceLabel: string }) {
               if (!window.confirm("Delete your CV draft from this device and start again?")) return;
               clearDraft();
               setDraft(emptyDraft());
+              setHistory([]);
               setError(null);
             }}
           >

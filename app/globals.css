@@ -201,3 +201,14 @@ html:has(dialog[open]) .menu-fab {
     }
   }
 }
+
+/* CV builder: while a sticky bottom button is on screen (phones), lift the floating buttons above it. */
+@media (max-width: 639px) {
+  html:has([data-sticky-cta]) [data-floating-column] {
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+  /* Fields the browser scrolls to (e.g. a focused text box) stay above the sticky bar. */
+  html:has([data-sticky-cta]) {
+    scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+}
