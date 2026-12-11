@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { buttonClass } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
@@ -12,7 +12,8 @@ import { UnlockDialog } from "./UnlockDialog";
 type Preview = { pages: string[]; total: number };
 
 /**
- * Step 3. Template picker (left; a row on mobile), A4 preview (middle), checklist and price (right).
+ * Step 3. Template picker (left; a snap-scroll row above the preview on phones), A4 preview (middle; tap for a
+ * larger view), checklist and price (right).
  * The preview is a low-resolution picture of a WATERMARKED PDF made on the server.
  */
 export function PreviewStep({
@@ -32,6 +33,7 @@ export function PreviewStep({
 }) {
   const [result, setResult] = useState<{ key: string; preview?: Preview; error?: string } | null>(null);
   const [unlock, setUnlock] = useState(false);
+  const bigView = useRef<HTMLDialogElement>(null);
   const key = `${template}:${JSON.stringify(cv)}`;
   const loading = result?.key !== key;
 
@@ -58,43 +60,49 @@ export function PreviewStep({
       <p className="mt-2 text-muted">Preview is free. Pick a template.</p>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[140px_minmax(0,1fr)_220px] lg:items-start">
-        {/* Template picker */}
-        <fieldset className="min-w-0">
-          <legend className="sr-only">Template</legend>
-          <div className="flex gap-3 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
-            {TEMPLATES.map((t) => (
-              <label
-                key={t.id}
-                className={cn(
-                  "relative flex w-[104px] shrink-0 cursor-pointer flex-col items-center rounded-btn border-2 bg-white p-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand lg:w-full",
-                  template === t.id ? "border-brand" : "border-line hover:border-[#94A3B8]",
-                )}
-              >
-                <input type="radio" name="cv-template" value={t.id} checked={template === t.id} onChange={() => onTemplate(t.id)} className="sr-only" />
-                <Thumb id={t.id} />
-                <span className={cn("mt-1.5 text-sm font-semibold", template === t.id ? "text-brand" : "text-navy")}>{t.name}</span>
-              </label>
-            ))}
+        {/* Template picker: a snap-scroll row above the preview on phones, a column on desktop.
+            Plain buttons (aria-pressed), not hidden radio inputs inside labels, so a tap always lands. */}
+        <div role="group" aria-label="Template" className="min-w-0">
+          <div className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pt-1 pb-2 sm:mx-0 sm:scroll-px-0 sm:px-0 lg:flex-col lg:overflow-visible lg:pt-0">
+            {TEMPLATES.map((t) => {
+              const selected = template === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => onTemplate(t.id)}
+                  className={cn(
+                    "relative flex w-[96px] shrink-0 cursor-pointer touch-manipulation snap-start flex-col items-center rounded-btn border-2 bg-white p-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand lg:w-full",
+                    selected ? "border-brand" : "border-line hover:border-[#94A3B8]",
+                  )}
+                >
+                  <Thumb id={t.id} />
+                  <span className={cn("mt-1.5 text-sm font-semibold", selected ? "text-brand" : "text-navy")}>{t.name}</span>
+                  {selected && (
+                    <span aria-hidden="true" className="absolute -top-1.5 -right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-brand text-white ring-2 ring-white">
+                      <Icon name="check" className="h-3.5 w-3.5" />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
-        </fieldset>
+        </div>
 
         {/* A4 preview */}
         <div className="min-w-0">
           <div className="relative mx-auto w-full max-w-[520px]">
             {pages.length > 0 ? (
-              <div className={cn("space-y-4 transition-opacity", loading && "opacity-60")}>
-                {pages.map((src, i) => (
-                  // A data: URL picture made on the server, so next/image is not needed.
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    key={i}
-                    src={src}
-                    alt={`Preview of your CV, page ${i + 1} of ${result?.preview?.total ?? pages.length}, marked ${CV_WATERMARK_TEXT}`}
-                    className="block aspect-[210/297] w-full border border-line bg-white select-none"
-                    draggable={false}
-                  />
-                ))}
-              </div>
+              // Tap the preview to open a larger view.
+              <button
+                type="button"
+                onClick={() => bigView.current?.showModal()}
+                className={cn("block w-full cursor-zoom-in space-y-4 rounded-[2px] transition-opacity focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand", loading && "opacity-60")}
+              >
+                <span className="sr-only">Open a larger view. </span>
+                <Pages pages={pages} total={result?.preview?.total ?? pages.length} />
+              </button>
             ) : (
               <div className="flex aspect-[210/297] w-full items-center justify-center border border-line bg-white text-sm text-muted">
                 {result?.error ? "" : "Making your preview…"}
@@ -111,6 +119,7 @@ export function PreviewStep({
               {result.error}
             </p>
           )}
+          {pages.length > 0 && <p className="mt-2 text-center text-sm text-muted">Tap the preview to see it bigger.</p>}
           {(result?.preview?.total ?? 0) > pages.length && (
             <p className="mt-3 text-center text-sm text-muted">
               Showing the first {pages.length} of {result?.preview?.total} pages.
@@ -151,7 +160,49 @@ export function PreviewStep({
       </div>
 
       <UnlockDialog open={unlock} onClose={() => setUnlock(false)} priceLabel={priceLabel} />
+
+      {/* Larger view of the (watermarked) preview. Closes with the button, Escape or a tap outside the pages. */}
+      <dialog
+        ref={bigView}
+        aria-label="Larger view of your CV preview"
+        onClick={(e) => e.target === e.currentTarget && bigView.current?.close()}
+        className="m-0 h-dvh max-h-none w-screen max-w-none overflow-auto bg-[#F4F8FF] p-0 backdrop:bg-navy/60"
+      >
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-white px-4 py-2">
+          <p className="font-semibold text-navy">Preview</p>
+          <button
+            type="button"
+            onClick={() => bigView.current?.close()}
+            aria-label="Close the larger view"
+            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-btn text-navy hover:bg-[#F4F8FF] focus-visible:outline-2 focus-visible:outline-brand"
+          >
+            <Icon name="close" className="h-5 w-5" />
+          </button>
+        </div>
+        <div className="w-max min-w-full space-y-4 p-4" onClick={(e) => e.target === e.currentTarget && bigView.current?.close()}>
+          <Pages pages={pages} total={result?.preview?.total ?? pages.length} big />
+        </div>
+      </dialog>
     </div>
+  );
+}
+
+/** The preview pictures. `big`: the larger view (the pictures' own size, pan on small screens). */
+function Pages({ pages, total, big }: { pages: string[]; total: number; big?: boolean }) {
+  return (
+    <>
+      {pages.map((src, i) => (
+        // A data: URL picture made on the server, so next/image is not needed.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={i}
+          src={src}
+          alt={`Preview of your CV, page ${i + 1} of ${total}, marked ${CV_WATERMARK_TEXT}`}
+          className={cn("block aspect-[210/297] border border-line bg-white select-none", big ? "mx-auto w-[620px] max-w-none" : "w-full")}
+          draggable={false}
+        />
+      ))}
+    </>
   );
 }
 
